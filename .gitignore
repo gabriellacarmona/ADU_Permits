@@ -17,3 +17,5 @@ figures/
 adu_*.gif
 .report_password
 .Renviron
+# Census-Assessor gap inputs (Assessor rolls, Census and TIGER files)
+Geographies/informality/

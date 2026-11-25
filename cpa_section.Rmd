@@ -421,13 +421,13 @@ mL <- leaflet_base(height = 680, bm_key = cpa_key(cc)) %>%
   addPolygons(data = ly, layerId = ~GEOID, fillColor = unlist(ly_cols$latn, use.names = FALSE), fillOpacity = 0.72,
               color = "#555555", weight = 0.7, label = lapply(ly_hover, HTML)) %>%
   addPolygons(data = to_ll(bd), fill = FALSE, color = "black", weight = 2.5,
-              options = pathOptions(interactive = FALSE))   # outline only: hover reaches the layer below
+              options = pathOptions(interactive = FALSE, pane = "lines"))   # outline only: hover reaches the layer below
 sf_grpL <- list()      # layers the single-family control shows or hides, group by group
 add_focus <- function(m, a, b, grp, color, dash = NULL) {       # outlines for both versions, drawn once each
   if (!any(a | b)) return(m)
   d <- rbind(ly[a, ], ly[b, ])
   sf_grpL[[grp]] <<- list(all = c(rep(1L, sum(a)), rep(0L, sum(b))), sf = c(rep(0L, sum(a)), rep(1L, sum(b))))
-  addPolygons(m, data = d, fill = FALSE, color = color, weight = 3.5, dashArray = dash, group = grp, options = pathOptions(interactive = FALSE))
+  addPolygons(m, data = d, fill = FALSE, color = color, weight = 3.5, dashArray = dash, group = grp, options = pathOptions(interactive = FALSE, pane = "lines"))
 }
 mL <- mL %>% add_focus(ly$focus_lat, ly$focus_lat_sf, g_fl, "#D7191C") %>%
   add_focus(ly$focus_blk, ly$focus_blk_sf, g_fb, "#7B3294", dash = "6,4")
@@ -438,14 +438,31 @@ for (stt in status_levels) {
   if (nrow(dpt)) sf_grpL[[paste0("ADUs: ", stt)]] <- list(all = rep(1L, nrow(dpt)), sf = as.integer(dpt$is_sfp))
   if (nrow(dpt)) mL <- mL %>%
     addCircleMarkers(data = dpt, radius = 1.6 + 1.1 * sqrt(dpt$units), stroke = TRUE, color = "#333333", weight = 0.3,
-                     fillColor = pal_status[[stt]], fillOpacity = 0.85, group = paste0("ADUs: ", stt),
+                     fillColor = pal_status[[stt]], fillOpacity = 0.85, group = paste0("ADUs: ", stt), options = pathOptions(pane = "adu"),
                      label = sprintf("%s: %s unit(s), %s", stt, dpt$units, ifelse(is.na(dpt$issue_year), "grandfathered (Assessor record, no permit year)", paste("issued", dpt$issue_year))))
 }
+# Census-Assessor gap layers (Data and methods), off when the map opens, drawn under the ADU dots and tract counts:
+# block groups of this CPA's tracts, and tract groups whose tracts are all in this CPA
+g_ifm_chg <- "Change in the gap since 2010 (tract groups)"
+ifm_sh_cc <- filter(ifm_k_ll_fine, cpa_bg %in% cc); ifm_ch_cc <- filter(ifm_chg_ll_fine, cpa_grp %in% cc)
+mL <- mL %>%
+  addPolygons(data = ifm_ch_cc, fillColor = ifm_ccols[ifm_cls(ifm_ch_cc$d_sh, ifm_cbrk_s)], fillOpacity = 0.75, color = "#333333", weight = 0.8,
+              label = lapply(ifm_chg_hover(ifm_ch_cc), HTML), group = g_ifm_chg, options = pathOptions(pane = "gapchg")) %>%
+  add_gap_layers(ifm_sh_cc, k = 1.1) %>%
+  addLegend("bottomleft", colors = ifm_cols, labels = ifm_lab_s, title = "Census minus Assessor,<br>share of Census units", opacity = 0.85, group = g_ifm_s) %>%
+  addLegend("bottomleft", colors = "#7A0177", labels = "Circle area = units the Census counts<br>beyond the Assessor (block groups, 10+)", opacity = 0.6, group = g_ifm_c) %>%
+  addLegend("bottomleft", colors = ifm_ccols, labels = ifm_clab_s, title = "Change in the gap since 2010,<br>share of Census units", opacity = 0.85, group = g_ifm_chg)
 ov_ly <- c(paste0("ADUs: ", status_levels[status_levels %in% pts_cc$status]), g_n,
-           if (any(ly$focus_lat | ly$focus_lat_sf)) g_fl, if (any(ly$focus_blk | ly$focus_blk_sf)) g_fb)
+           if (any(ly$focus_lat | ly$focus_lat_sf)) g_fl, if (any(ly$focus_blk | ly$focus_blk_sf)) g_fb, g_ifm_s, g_ifm_c, g_ifm_chg)
+ifm_s_cc <- st_drop_geometry(gk) %>% filter(cpa_bg %in% cc); ifm_hi_cc <- filter(ifm_s_cc, pct_gap >= .05); ifm_f_cc <- filter(ifm_cc_chg, cpa == cc)
+ifm_txt_cc <- sprintf("Likely unpermitted housing in %s: %s block groups compared; the 2020 Census counted %s housing units and the 2021 roll records %s, a net gap of %s units (%s). %d block groups have a gap of 5%% or more; together they hold %s of the %s ADU units in compared block groups (%s).%s",
+  cc, nrow(ifm_s_cc), fmt(sum(ifm_s_cc$hu)), fmt(sum(ifm_s_cc$units_dwell)), fmt(sum(ifm_s_cc$gap)), pct(sum(ifm_s_cc$gap) / sum(ifm_s_cc$hu)), nrow(ifm_hi_cc),
+  fmt(sum(ifm_hi_cc$adu_u)), fmt(sum(ifm_s_cc$adu_u)), pct(sum(ifm_hi_cc$adu_u) / max(sum(ifm_s_cc$adu_u), 1)),
+  if (nrow(ifm_f_cc)) sprintf(" Since 2010 (%d tract groups), the gap went from %s units (%s) to %s (%s), a change of %s points.", ifm_f_cc$n, fmt(ifm_f_cc$gap10), pct(ifm_f_cc$sh10),
+                              fmt(ifm_f_cc$gap20), pct(ifm_f_cc$sh20), ifm_sgn(100 * ifm_f_cc$d_sh, 1)) else "")
 mL <- mL %>%
   addLayersControl(overlayGroups = ov_ly, position = "topleft", options = layersControlOptions(collapsed = FALSE)) %>%
-  hideGroup(g_n) %>%
+  hideGroup(c(g_n, g_ifm_s, g_ifm_c, g_ifm_chg)) %>%
   onRender(lay_js, data = list(cols = ly_cols, legends = lay_legends, dash = ly_dash)) %>%
   onRender(sf_toggle_js, data = list(groups = sf_grpL, position = "topleft",
                                      labels = list(group = g_n, all = fmt(ctr_ly$units), sf = fmt(ctr_ly$units_sf))))
@@ -476,9 +493,9 @@ ly_tab <- ly %>% st_drop_geometry() %>% arrange(desc(lat_num + blk_num)) %>%
   kable(format = "html", align = c("l", "l", rep("r", 7), "l", "r", "l", "l", rep("r", 8))) %>%
   kable_styling(bootstrap_options = c("striped", "condensed"), full_width = FALSE, font_size = 12)
 tagList(
-  tags$p(tags$b(paste0("Homeowners and ADUs by tract, one layered map, ", cc))), mL,
+  tags$p(tags$b(paste0("Homeowners and ADUs by tract, one layered map, ", cc))), tags$p(ifm_txt_cc), mL,
   tags$p(style = "font-size: 12px;",
-         paste0("Choose what the tracts are shaded by in the menu at top right; tick ADU layers and focus-tract outlines at top left; hover over a tract for every number at once. The map opens on Latino owner households with the ADU projects on top. ",
+         paste0("Choose what the tracts are shaded by in the menu at top right; tick ADU layers, focus-tract outlines and the three Census–Assessor gap layers (block-group shading, purple circles for gaps of 10 or more units, and the change in the gap since 2010 by tract group) at top left; the gap layers open off and draw under the ADU dots and tract counts; hover over a tract for every number at once. The map opens on Latino owner households with the ADU projects on top. ",
                 "Tick \"Single-family properties only\" (top left) and the ADU dots, the units-per-tract labels and the focus-tract outlines all switch to units on single-family properties (middle tract: ", fmt(adu_cut_sf), " such units in this CPA; ", fmt(pooled_cut_sf), " across the six CPAs pooled). ",
                 "Income layers: tract median family income ÷ the metro median ($", fmt(metro_mfi), ") and tract median household income ÷ the county median ($", fmt(county_mhi), "), in six bands; a dashed outline marks tracts whose 90% range crosses 1.00 (the margin treats the metro or county median as fixed). \"Working-class tracts, county-median option\" applies tests A and B with household income against the county median for test C. ",
                 "The two \"Change in ... homeownership rate\" layers show where a group's homeownership rate (the group's owner households ÷ the group's households) moved between the two ACS periods: tracts are colored only where the change is larger than its margin of error, and grey where it is not. Change layers compare 2015–2019 with 2020–2024 for the tract, or for the smallest group of tracts that matches in both years where boundaries changed; grey = the change is within its 90% margin of error. In the table, * marks a change larger than its margin. ",

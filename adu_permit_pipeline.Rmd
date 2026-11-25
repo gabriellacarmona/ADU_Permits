@@ -27,6 +27,15 @@ params:
   path_handcheck: "handchecks/wording_rule_handcheck.csv"
   path_tract_verification: "tract_verification_counts.csv"
   acs_year: 2024
+  path_ifm_roll2021: "Geographies/informality/roll2021_lacity.csv"
+  path_ifm_roll2011: "Geographies/informality/roll2011_lacity.csv"
+  path_ifm_pl2020: "Geographies/informality/pl2020_bg_lacounty.csv"
+  path_ifm_pl2010: "Geographies/informality/pl2010_bg_lacounty.csv"
+  path_ifm_bg20: "Geographies/informality/tl_2020_06_bg.zip"
+  path_ifm_place20: "Geographies/informality/tl_2020_06_place.zip"
+  path_ifm_bg10: "Geographies/informality/tl_2010_06037_bg10.zip"
+  path_ifm_place10: "Geographies/informality/tl_2010_06_place10.zip"
+  path_ifm_table2: "Geographies/informality/table2_crane_vs_replication_vs_update.csv"
   refresh: FALSE
   wc_rule_confirmed: TRUE   # working-class rule A + B + C fixed November 15, 2026
 ---
@@ -264,6 +273,15 @@ ds <- tribble(~name, ~url, ~source, ~years, ~accessed, ~path, ~role,
   "Hillside Grading Area", "https://geohub.lacity.org", "City of Los Angeles (LA City GeoHub)", "Current", "September 26, 2024", params$path_hillside, "Hillside-fire screen",
   "Very High Fire Hazard Severity Zones", "https://data.lacity.org/d/js76-xjtt", "Los Angeles Fire Department (City of Los Angeles open data)",
     "Current (data updated August 27, 2020)", "March 9, 2026", params$path_fire, "Hillside-fire screen",
+  "Census P.L. 94-171 Redistricting Data, block groups", "https://www.census.gov/programs-surveys/decennial-census/about/rdo/summary-files.html",
+    "U.S. Census Bureau", "2010 and 2020", "November 20, 2026", paste(params$path_ifm_pl2020, params$path_ifm_pl2010, sep = "; "),
+    "Census–Assessor gap, Census side: housing units by block group (parsed from the bulk files by the informality analysis, 01_prep_census.R)",
+  "Assessor Parcel Data, 2021 and 2011 rolls, City of Los Angeles", "https://services.arcgis.com/RmCCgQtiZLDCtblq/arcgis/rest/services/Parcel_Data_2021_Table/FeatureServer/0",
+    "Los Angeles County Assessor", "2021 and 2011 rolls", "November 21, 2026", paste(params$path_ifm_roll2021, params$path_ifm_roll2011, sep = "; "),
+    "Census–Assessor gap, Assessor side: units by use code, placed by parcel center (2011 roll from Parcel_Data_2011_2015_Table; missing coordinates filled from other rolls and the parcel map)",
+  "TIGER/Line block groups and places", "https://www2.census.gov/geo/tiger/", "U.S. Census Bureau", "2010 and 2020 boundaries", "November 20, 2026",
+    paste(params$path_ifm_bg20, params$path_ifm_place20, params$path_ifm_bg10, params$path_ifm_place10, sep = "; "),
+    "Census–Assessor gap: block groups and the City boundary",
   "American Community Survey, 5-year", "https://www.census.gov/programs-surveys/acs", "U.S. Census Bureau", "Two periods: 2020–2024 and 2015–2019",
     "November 15 and 18, 2026", "Census API through tidycensus", "Community demographics (2020–2024); homeownership change (2015–2019 compared with 2020–2024)")
 ds %>% transmute(Dataset = sprintf('<a href="%s">%s</a>', url, htmltools::htmlEscape(name)), Source = source, `Years of data` = years,
@@ -1184,6 +1202,14 @@ adu_gf <- st_drop_geometry(parcel_class) %>% filter(older_adu) %>%
             source_rule = "assessor use code", source_tag = factor(tag_levels[3], levels = tag_levels), join_step = "Assessor record", n_chains = 1L)
 qa_add(4, "Grandfathered ADUs: one row per parcel, none on a parcel with a permitted ADU", fmt(sum(parcel_class$older_adu)), fmt(nrow(adu_gf)),
        !any(duplicated(adu_gf$prop_id)) && !any(adu_gf$prop_id %in% c(adu$prop_id, adu_pre$prop_id)) && nrow(adu_gf) == sum(parcel_class$older_adu), stop_if_fail = TRUE)
+# The saved stage 4 file carries all three tags: LADBS permitted (adu), older permitted (adu_pre) and grandfathered (adu_gf)
+if (is.null(s4$adu_gf) || !identical(sort(s4$adu_gf$prop_id), sort(adu_gf$prop_id))) { s4$adu_gf <- adu_gf; saveRDS(s4, f_joined) }
+s4_saved <- readRDS(f_joined)
+qa_add(4, "Saved ADU file (data/derived/adu_projects_joined.rds) holds all three tags: LADBS permitted, older permitted, grandfathered (rows)",
+       paste(fmt(nrow(adu)), fmt(nrow(adu_pre)), fmt(nrow(adu_gf)), sep = " / "),
+       paste(fmt(nrow(s4_saved$adu)), fmt(nrow(s4_saved$adu_pre)), fmt(nrow(s4_saved$adu_gf)), sep = " / "),
+       nrow(s4_saved$adu) == nrow(adu) && nrow(s4_saved$adu_pre) == nrow(adu_pre) && nrow(s4_saved$adu_gf) == nrow(adu_gf), stop_if_fail = TRUE)
+rm(s4_saved)
 prop_sf <- prop_sf %>% left_join(st_drop_geometry(parcel_class) %>% select(AIN, older_adu), by = "AIN")
 
 # ---- Stage 4 checks ----------------------------------------------------------
@@ -1360,9 +1386,9 @@ clean_acs <- function(d) d %>%   # ACS sentinel values to NA
                          TRUE ~ moe))
 if (run5) {
   census_api_key(Sys.getenv("CENSUS_API_KEY"))
-  pull <- function(v) get_acs(geography = "tract", state = "CA", county = "Los Angeles",
-                              variables = v, year = params$acs_year, survey = "acs5")
-  acs_long_all <- bind_rows(pull(vars_b), pull(vars_dp)) %>% clean_acs()   # two calls: detailed, then profile
+  acs_pull <- function(v) get_acs(geography = "tract", state = "CA", county = "Los Angeles",   # not named pull(): that would mask dplyr::pull for the rest of the knit
+                                  variables = v, year = params$acs_year, survey = "acs5")
+  acs_long_all <- bind_rows(acs_pull(vars_b), acs_pull(vars_dp)) %>% clean_acs()   # two calls: detailed, then profile
   metro <- get_acs(geography = "cbsa", variables = "B19113_001", year = params$acs_year, survey = "acs5") %>%
     filter(GEOID == "31080") %>% clean_acs() %>% mutate(level = "Los Angeles-Long Beach-Anaheim metro (CBSA 31080)")
   county <- get_acs(geography = "county", state = "CA", county = "Los Angeles", variables = "B19013_001",
@@ -1785,6 +1811,10 @@ leaflet_base <- function(height = 560, bm_key = NULL) {
     addTiles(urlTemplate = "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}",
              attribution = "Esri, HERE, Garmin, (c) OpenStreetMap contributors")
   if (!is.null(bm_key)) m <- add_bm(m, bm_key)
+  # Fixed stacking order for layers ticked on later: area fills (overlay pane, 400), then the Census-Assessor
+  # gap layers, then ADU dots, then outlines; labels stay on top in the marker pane.
+  m <- m %>% addMapPane("gapchg", zIndex = 402) %>% addMapPane("gapshade", zIndex = 404) %>% addMapPane("gapcirc", zIndex = 406) %>%
+    addMapPane("adu", zIndex = 420) %>% addMapPane("lines", zIndex = 430)
   m
 }
 # ---- Embedded basemap under every web map ------------------------------------
@@ -2287,6 +2317,370 @@ sf_toggle_js <- "
 
 ```
 
+## Likely unpermitted housing: the Census–Assessor gap
+
+The ADU counts in this report come from permits and the Assessor's records, so they cannot see housing that was built without a permit. To show where that housing is likely to be, this section follows Crane (2020), who compared the number of housing units the Census counted in each City of Los Angeles block group with the number of units the County Assessor records there ([Crane, *Is Granny in that Flat?*, UCLA dissertation, ch. 1](https://escholarship.org/uc/item/2fp4m5j6)). Where the Census counts more homes than the Assessor records, the difference is housing that is lived in, or ready to be lived in, but not on the tax roll. We call it **likely unpermitted housing**. It covers all such housing, not only ADUs: subdivided houses and apartments count as much as back units and garage conversions. The replication of Crane's work, every judgment call behind it and its application to Altadena are in the companion report, *Measuring Unpermitted Housing with Census and Assessor Counts*.
+
+**Census side.** Total housing units in each 2020 block group, from the 2020 Census P.L. 94-171 file. The Census counts a house, apartment or room as a housing unit when it is separate living quarters, whatever its permit history. Housing-unit totals carry no added statistical noise, so they are exact at every level.
+
+**Assessor side.** Units on the 2021 Assessor roll, the roll closest to Census Day (April 1, 2020), with one amendment to Crane's method: **only properties with dwelling units count.** These are residential use codes (0xxx) plus the two mixed codes that combine homes with other uses, store and residential (121x) and office and residential (172x). The roll also fills in a "units" count on stores, offices and shopping centers, but those parcels almost never record bedrooms, so their "units" are commercial spaces; hotel and motel units are rooms; nursing homes and dormitories are group quarters, which the Census does not count as housing. Units on parcels whose main building was built in 2020 are dropped, since most were finished after Census Day. Each parcel is placed in the block group that holds its center point.
+
+**Block groups compared.** Block groups with at least 99% of their area inside the City, at least 10 Census housing units and at least 10 Assessor units on residential parcels: the rules of Crane's Table 2, and **the standard for every total in this report** (2,641 block groups). Results are reported for block groups and summed to CPAs; a block group belongs to **the CPA of its census tract, exactly as this report assigns tracts** (see [Geography: the tracts in each CPA](#geography-the-tracts-in-each-cpa)). Block groups nest inside tracts, so each CPA's block groups are the block groups of the report's tracts for that CPA. The gap is never reported for single parcels.
+
+**Gap** = Census housing units − Assessor units on properties with dwelling units. Negative gaps (the Assessor records more) are kept, so CPA totals are net.
+
+**On the maps**, purple circles mark only block groups where the Census counts **at least 10 more housing units** than the Assessor. Smaller differences still count in every total and in the block-group shading; the cutoff only keeps the citywide map legible.
+
+```{r ifm-build}
+# =============================================================================
+# STAGE 7 (part 2). CENSUS-ASSESSOR GAP (likely unpermitted housing), City block groups
+# Ported from the informality analysis (altadena_informality_analysis.Rmd, sections 3.1-3.5),
+# dwelling-unit definition only. The block-group tables for 2020 and 2010 are derived files,
+# rebuilt from the Assessor rolls and Census files when params$refresh is TRUE or a file is
+# missing. Stops the knit if the block groups compared or the gaps differ from that report.
+# =============================================================================
+f_ifm20 <- file.path(dir_derived, "census_assessor_gap_bg2020.csv")
+f_ifm10 <- file.path(dir_derived, "census_assessor_gap_bg2010.csv")
+f_ifm_log <- file.path(dir_derived, "census_assessor_gap_roll_log.csv")
+run_ifm <- params$refresh || !all(file.exists(c(f_ifm20, f_ifm10, f_ifm_log)))
+ifm_need <- c(params$path_ifm_bg20, params$path_ifm_place20, params$path_ifm_bg10, params$path_ifm_pl2020, params$path_ifm_pl2010, params$path_ifm_table2,
+              if (run_ifm) c(params$path_ifm_place10, params$path_ifm_roll2021, params$path_ifm_roll2011))
+qa_add(7, "Census-Assessor gap: input paths exist", "none missing", paste(ifm_need[!file.exists(ifm_need)], collapse = "; ") %>% { if (. == "") "none missing" else . },
+       all(file.exists(ifm_need)), stop_if_fail = TRUE)
+ifm_zip <- function(z) paste0("/vsizip/", z)
+ifm_read_bg <- function(z, county_col) {
+  b <- st_read(ifm_zip(z), quiet = TRUE)
+  names(b)[names(b) %in% c("GEOID10", "GEOID")] <- "geoid"
+  if (county_col %in% names(b)) b <- b[b[[county_col]] == "037", ]
+  b %>% to_ft() %>% select(geoid)
+}
+ifm_build <- function(bg_zip, county_col, place_zip, pl_file, roll_file, drop_year) {
+  bg <- ifm_read_bg(bg_zip, county_col)
+  pl <- st_read(ifm_zip(place_zip), quiet = TRUE); pf <- grep("^PLACEFP", names(pl), value = TRUE)
+  city <- pl[pl[[pf]] == "44000", ] %>% to_ft() %>% st_union()
+  bg$area_all <- as.numeric(st_area(bg))
+  ix <- suppressWarnings(st_intersection(select(bg, geoid), city))
+  bg <- bg %>% left_join(tibble(geoid = ix$geoid, area_in = as.numeric(st_area(ix))), by = "geoid") %>%
+    mutate(share_in_city = coalesce(area_in, 0) / area_all)
+  roll <- read_csv(roll_file, col_types = cols(.default = "c"), progress = FALSE) %>%
+    mutate(Units = coalesce(as.numeric(Units), 0), lat = as.numeric(CENTER_LAT), lon = as.numeric(CENTER_LON),
+           code1 = str_sub(UseCode, 1, 1), code2 = str_sub(UseCode, 1, 2), code3 = str_sub(UseCode, 1, 3),
+           is_res   = coalesce(code1 == "0", FALSE),                                  # residential (0xxx)
+           is_dwell = is_res | coalesce(code3 %in% c("121", "172"), FALSE),          # + store/office and residential: USED
+           is_broad = is_res | coalesce(code1 == "1" & code2 != "18", FALSE),        # + all non-hotel commercial (Crane's totals)
+           is_sfr = coalesce(UseType == "SFR", FALSE),
+           built_drop = coalesce(YearBuilt == as.character(drop_year), FALSE), u = if_else(built_drop, 0, Units),
+           has_xy = !is.na(lat) & !is.na(lon) & lat != 0)
+  asr <- roll %>% filter(has_xy) %>% st_as_sf(coords = c("lon", "lat"), crs = crs_web) %>% to_ft() %>%
+    st_join(filter(bg, share_in_city > 0) %>% select(geoid), join = st_within) %>% st_drop_geometry() %>% filter(!is.na(geoid)) %>%
+    group_by(geoid) %>%
+    summarise(dwell_parcels = sum(is_dwell & u > 0), sfr_parcels = sum(is_sfr), units_res = sum(u[is_res]),
+              units_dwell = sum(u[is_dwell]), units_broad = sum(u[is_broad]), .groups = "drop")
+  d <- bg %>% st_drop_geometry() %>% filter(share_in_city > 0) %>% select(geoid, share_in_city) %>%
+    left_join(read_csv(pl_file, col_types = cols(geoid = "c"), show_col_types = FALSE) %>% select(geoid, hu), by = "geoid") %>%
+    left_join(asr, by = "geoid") %>%
+    mutate(across(c(hu, dwell_parcels, sfr_parcels, units_res, units_dwell, units_broad), ~ coalesce(as.numeric(.x), 0)))
+  log <- tibble(year = drop_year, parcels = nrow(roll), placed = sum(roll$has_xy),
+                recovered = sum(!is.na(roll$coord_source) & roll$coord_source != ""), unplaced = sum(!roll$has_xy),
+                units_unplaced = sum(roll$Units[!roll$has_xy & roll$is_dwell]), units_dropped = sum(roll$Units[roll$built_drop & roll$is_dwell]))
+  list(d = d, log = log)
+}
+if (run_ifm) {
+  b20 <- ifm_build(params$path_ifm_bg20, "COUNTYFP", params$path_ifm_place20, params$path_ifm_pl2020, params$path_ifm_roll2021, 2020)
+  b10 <- ifm_build(params$path_ifm_bg10, "COUNTYFP10", params$path_ifm_place10, params$path_ifm_pl2010, params$path_ifm_roll2011, 2010)
+  write_csv(b20$d, f_ifm20); write_csv(b10$d, f_ifm10); write_csv(bind_rows(b20$log, b10$log), f_ifm_log)
+  rm(b20, b10); invisible(gc())
+}
+ifm_rd <- function(f) read_csv(f, col_types = cols(geoid = "c"), show_col_types = FALSE) %>%
+  mutate(gap = hu - units_dwell, pct_gap = ifelse(hu > 0, gap / hu, NA_real_), in_universe = share_in_city >= .99 & hu >= 10 & units_res >= 10)
+ifm_log <- read_csv(f_ifm_log, show_col_types = FALSE)
+ifm10 <- ifm_rd(f_ifm10)
+
+# 2020 block groups: geometry, and the CPA of each block group's tract in the report (city_xwalk, stage 1)
+ifm_bg <- ifm_read_bg(params$path_ifm_bg20, "COUNTYFP") %>% inner_join(ifm_rd(f_ifm20), by = "geoid") %>%
+  mutate(GEOID = substr(geoid, 1, 11)) %>% left_join(select(city_xwalk, GEOID, cpa_bg = cpa), by = "GEOID") %>% select(-GEOID)
+gk <- filter(ifm_bg, in_universe)
+t99 <- st_drop_geometry(ifm_bg) %>% filter(share_in_city >= .99)
+qa_add(7, "Census-Assessor gap: block groups compared match the informality report's 2020 update", "2,641", fmt(nrow(gk)), nrow(gk) == 2641, stop_if_fail = TRUE)
+qa_add(7, "Census-Assessor gap: citywide net gap on the compared block groups (the standard for every total)", "67,189", fmt(sum(gk$gap)), sum(gk$gap) == 67189, stop_if_fail = TRUE)
+qa_add(7, "Census-Assessor gap: block-group mean and median match the Table 2 update (25.4, 8)", "25.4 / 8", paste(fmt(mean(gk$gap), 1), "/", median(gk$gap)),
+       round(mean(gk$gap), 1) == 25.4 && median(gk$gap) == 8, stop_if_fail = TRUE)
+qa_add(7, "Census-Assessor gap: the 18 other block groups at least 99% inside hold the rest of the broader 69,558", "2,369",
+       fmt(sum(t99$hu) - sum(t99$units_dwell) - sum(gk$gap)), sum(t99$hu) - sum(t99$units_dwell) == 69558, stop_if_fail = TRUE)
+qa_add(7, "Census-Assessor gap: 2010 block groups compared and mean / median match the replication (2,469; 25.7 / 10)", "2,469; 25.7 / 10",
+       paste0(fmt(sum(ifm10$in_universe)), "; ", fmt(mean(ifm10$gap[ifm10$in_universe]), 1), " / ", median(ifm10$gap[ifm10$in_universe])),
+       sum(ifm10$in_universe) == 2469 && round(mean(ifm10$gap[ifm10$in_universe]), 1) == 25.7 && median(ifm10$gap[ifm10$in_universe]) == 10, stop_if_fail = TRUE)
+
+ifm_steps <- tibble(Step = c("2020 block groups that overlap the City", "...with at least 99% of their area inside the City",
+                             "...and at least 10 Census housing units", "...and at least 10 Assessor residential units (compared)"),
+                    `Block groups` = c(nrow(ifm_bg), sum(ifm_bg$share_in_city >= .99), sum(ifm_bg$share_in_city >= .99 & ifm_bg$hu >= 10), nrow(gk)))
+tbl(ifm_steps, caption = "Block groups compared")
+
+# The six CPAs: the report's tracts (tract_xwalk) and every 2020 block group inside them
+ifm_bg_county <- st_read(ifm_zip(params$path_ifm_bg20), quiet = TRUE, query = "SELECT GEOID FROM tl_2020_06_bg WHERE COUNTYFP = '037'") %>% st_drop_geometry()
+ifm_six <- ifm_bg_county %>% transmute(geoid = GEOID, GEOID = substr(GEOID, 1, 11)) %>% inner_join(select(tract_xwalk, GEOID, cpa), by = "GEOID") %>%
+  left_join(st_drop_geometry(ifm_bg) %>% select(geoid, share_in_city, in_universe, cpa_bg), by = "geoid") %>%
+  mutate(share_in_city = coalesce(share_in_city, 0), in_universe = coalesce(in_universe, FALSE))
+qa_add(7, "Census-Assessor gap: each block group of the six CPAs' tracts carries its tract's CPA", nrow(ifm_six),
+       sum(ifm_six$cpa == ifm_six$cpa_bg, na.rm = TRUE), all(ifm_six$cpa == ifm_six$cpa_bg | ifm_six$share_in_city == 0), stop_if_fail = TRUE)
+ifm_six %>% group_by(cpa) %>% summarise(Tracts = n_distinct(GEOID), `Block groups in those tracts` = n(), Compared = sum(in_universe),
+    `Not compared: partly outside the City` = sum(share_in_city < .99),
+    `Not compared: under 10 units in a source` = sum(share_in_city >= .99 & !in_universe), .groups = "drop") %>%
+  arrange(match(cpa, focus_cpas)) %>% rename(CPA = cpa) %>%
+  tbl(caption = "Candidate CPAs: the report's tracts and the block groups inside them")
+```
+
+The 2021 roll places `r fmt(ifm_log$placed[ifm_log$year == 2020])` of its `r fmt(ifm_log$parcels[ifm_log$year == 2020])` parcels; coordinates for `r fmt(ifm_log$recovered[ifm_log$year == 2020])` were recovered from other roll years or the parcel map, and `r fmt(ifm_log$unplaced[ifm_log$year == 2020])` parcels (`r fmt(ifm_log$units_unplaced[ifm_log$year == 2020])` units) remain unplaced. `r fmt(ifm_log$units_dropped[ifm_log$year == 2020])` units on parcels built in 2020 are dropped.
+
+**Why the dwelling-unit amendment matters.** The definition of Assessor units moves the citywide gap more than any other choice:
+
+```{r ifm-defs}
+ifm_tot <- st_drop_geometry(gk) %>% summarise(hu = sum(hu), res = sum(units_res), dwell = sum(units_dwell), broad = sum(units_broad))
+tibble(`Assessor units counted` = c("Residential use codes only (0xxx)", "Properties with dwelling units: residential + store and residential (121x) + office and residential (172x) (used)",
+                                    "Residential + all non-hotel commercial (closest to Crane's 2010 totals)"),
+       `Assessor units` = fmt(c(ifm_tot$res, ifm_tot$dwell, ifm_tot$broad)), `Census housing units` = fmt(ifm_tot$hu),
+       `Net gap` = fmt(ifm_tot$hu - c(ifm_tot$res, ifm_tot$dwell, ifm_tot$broad)),
+       `Gap, share of Census units` = pct((ifm_tot$hu - c(ifm_tot$res, ifm_tot$dwell, ifm_tot$broad)) / ifm_tot$hu)) %>%
+  tbl(caption = "Citywide gap, 2020 Census minus 2021 roll, under three Assessor unit definitions",
+      note = "The 2,641 block groups compared, the standard for every total in this report. The 18 other block groups at least 99% inside the City are left out because they hold fewer than 10 housing units in one source; most are places where the Census counts hundreds of homes on land the Assessor codes government, institutional or commercial (a recording difference, not unpermitted housing). Including them would add a net 2,369 units. The broad definition counts store, office and shopping-center spaces as homes; they almost never record bedrooms.")
+```
+
+**Checking the method against Crane.** The same code, run on the 2010 Census and 2011 roll, reproduces Crane's Table 2 closely:
+
+```{r ifm-table2}
+read_csv(params$path_ifm_table2, show_col_types = FALSE) %>% filter(str_detect(variable, "^Unpermitted Units|^Pct. Unpermitted")) %>%
+  mutate(variable = ifelse(str_detect(variable, "^Pct"), "Gap, % of Census units", "Gap, units"),
+         source = recode(source, "Replication, broad units (2010 Census, 2011 roll, ACS 2009-13, permits 2017-18)" = "Replication, 2010 Census and 2011 roll, broad units",
+                         "Replication, adopted units (same data)" = "Replication, 2010 Census and 2011 roll, dwelling units",
+                         "Update, adopted units (2020 Census, 2021 roll, ACS 2020-24, permits 2019-20)" = "<b>Update, 2020 Census and 2021 roll, dwelling units (used here)</b>")) %>%
+  select(Measure = variable, Source = source, `Block groups` = block_groups, Mean = mean, Median = median, SD = sd, Min = min, Max = max) %>%
+  tbl(caption = "Block-group gap: Crane (2020), Table 2, the replication, and the 2020 update", escape = FALSE)
+```
+
+**How to read the gap.** It is a floor for unpermitted housing, and an imperfect one.
+
+- **It is a net count.** Block groups where the Assessor records more units offset those where the Census counts more, so CPA totals understate the gross amount.
+- **It only sees separate units.** A room rented inside a house, or two families sharing one, is one Census housing unit and adds nothing to the gap.
+- **The Assessor is slow to record new units.** A permitted ADU finished before Census Day can still be missing from the 2021 roll; in the companion report about 20% of the City's pre-2020 permitted ADUs were not yet recorded. In block groups with many ADU permits before 2020, part of the gap is permitted units waiting to reach the roll. The map hovers show those permits for every block group.
+- **Census Bureau address coverage is not perfect.** A back unit with no address of its own can be missed, which makes the gap read low.
+
+### Likely unpermitted housing by block group, mapped
+
+```{r ifm-map-alone}
+# Shared pieces for every gap map: classes, colors, hover text, the overlay layers, sortable tables
+ifm_brk_s <- c(-Inf, -.10, -.02, .02, .05, .10, .20, Inf)
+ifm_lab_s <- c("Assessor higher by 10%+", "Assessor higher by 2–10%", "About equal (within 2%)", "Census higher by 2–5%",
+               "Census higher by 5–10%", "Census higher by 10–20%", "Census higher by 20%+")
+ifm_brk_n <- c(-Inf, -50, -10, 10, 25, 50, 100, Inf)
+ifm_lab_n <- c("Assessor higher by 50+ units", "Assessor higher by 10–50", "Within 10 units", "Census higher by 10–25",
+               "Census higher by 25–50", "Census higher by 50–100", "Census higher by 100+")
+ifm_cols <- c("#01665E", "#5AB4AC", "#E0E0E0", "#FA9FB5", "#F768A1", "#C51B8A", "#7A0177")
+ifm_cls <- function(v, b) as.integer(cut(v, b, right = FALSE))
+ifm_sgn <- function(x, d = 0) paste0(ifelse(x > 0, "+", ""), fmt(x, d))
+sort_tbl <- function(k, focus_rows) {        # sortable table, candidate CPAs' rows highlighted (sort script below the citywide CPA table)
+  if (length(focus_rows)) k <- row_spec(k, focus_rows, background = "#FCEBCF", bold = TRUE)
+  htmltools::div(class = "sortable", htmltools::HTML(as.character(k)))
+}
+
+# ADU units in each block group: every ADU, all three tags (adu_pts, stage 7)
+ifm_adu <- adu_pts %>% st_join(select(ifm_bg, geoid), join = st_within) %>% st_drop_geometry() %>% filter(!is.na(geoid)) %>%
+  group_by(geoid) %>% summarise(adu_u = sum(units), adu_u_pre = sum(units[coalesce(issue_year <= 2019, FALSE)]),
+                                adu_u_pre_done = sum(units[coalesce(issue_year <= 2019, FALSE) & status == "Completed"]),
+                                adu_u_gf = sum(units[source_tag == tag_levels[3]]), .groups = "drop")
+ifm_bg <- ifm_bg %>% left_join(ifm_adu, by = "geoid") %>%
+  mutate(across(c(adu_u, adu_u_pre, adu_u_pre_done, adu_u_gf), ~ coalesce(.x, 0)), adu_p100 = ifelse(sfr_parcels > 0, 100 * adu_u / sfr_parcels, NA_real_))
+gk <- filter(ifm_bg, in_universe)
+ifm_hover <- function(d, adu = TRUE) {
+  paste0("<b>Block group ", d$geoid, "</b>", ifelse(is.na(d$cpa_bg), " &middot; tract not assigned to a CPA", paste0(" &middot; ", d$cpa_bg)), "<br>",
+         "Census housing units, 2020: <b>", fmt(d$hu), "</b><br>Assessor units on properties with dwelling units, 2021 roll: <b>", fmt(d$units_dwell), "</b><br>",
+         "Gap: <b>", ifm_sgn(d$gap), " units</b> (", ifm_sgn(100 * d$pct_gap, 1), "% of Census units)<br>",
+         "Parcels with dwelling units: ", fmt(d$dwell_parcels), " &middot; single-family parcels: ", fmt(d$sfr_parcels),
+         if (adu) paste0("<br>ADU units in this block group: <b>", fmt(d$adu_u), "</b> (all three tags)<br>Permitted 2010 to 2019: ", fmt(d$adu_u_pre), ", ",
+                         fmt(d$adu_u_pre_done), " of them completed (may sit on either side of the comparison); grandfathered: ", fmt(d$adu_u_gf)) else "")
+}
+# Citywide maps: block groups simplified to 50 ft and 4 decimals (about 10 m), which keeps the page under GitHub's
+# file limit once encrypted; the CPA maps use the finer version (25 ft, 5 decimals).
+ifm_ll <- ifm_bg %>% st_simplify(preserveTopology = TRUE, dTolerance = 50) %>% to_ll(digits = 4)
+ifm_k_ll <- filter(ifm_ll, in_universe); ifm_x_ll <- filter(ifm_ll, !in_universe, share_in_city >= .5)
+ifm_k_ll_fine <- filter(ifm_bg, in_universe) %>% st_simplify(preserveTopology = TRUE, dTolerance = 25) %>% to_ll(digits = 5)
+# One polygon layer per map, recolored by a measure switch (two copies of every block group would double the page)
+ifm_switch <- function(m, opts, cols, title = "Show") onRender(m, "
+  function(el, x, data) {
+    var map = this, nm = el.id + '_ifm';
+    var ctrl = L.control({position: 'topright'});
+    ctrl.onAdd = function() {
+      var div = L.DomUtil.create('div', 'leaflet-bar'); div.style.background = 'white'; div.style.padding = '6px 8px'; div.style.fontSize = '12px';
+      var h = '<b>' + data.title + '</b>';
+      data.opts.forEach(function(o, i) { h += '<br><label style=\"font-weight: normal; margin: 0;\"><input type=\"radio\" name=\"' + nm + '\" value=\"' + o[0] + '\"' + (i === 0 ? ' checked' : '') + '> ' + o[1] + '</label>'; });
+      div.innerHTML = h; L.DomEvent.disableClickPropagation(div); return div;
+    };
+    ctrl.addTo(map);
+    function update() {
+      var k = el.querySelector('input[name=\"' + nm + '\"]:checked').value, c = data.cols[k];
+      Object.keys(c).forEach(function(id) { var l = map.layerManager.getLayer('shape', id); if (l) l.setStyle({fillColor: c[id]}); });
+      data.opts.forEach(function(o) { el.querySelectorAll('.lg-' + o[0]).forEach(function(d) { d.style.display = o[0] === k ? '' : 'none'; }); });
+    }
+    el.addEventListener('change', update); update();
+  }", data = list(opts = opts, cols = cols, title = title))
+ifm_ctr <- function(d) suppressWarnings(st_point_on_surface(filter(d, gap >= 10)))
+ifm_rad <- function(g, k) pmax(2, k * sqrt(pmax(g, 0)))
+g_ifm_c <- "Likely unpermitted units (circles)"; g_ifm_s <- "Gap share (block-group shading)"
+add_gap_layers <- function(m, shade, k) {            # the two gap layers, in their own panes under the ADU dots
+  circ <- ifm_ctr(shade)
+  m %>% addPolygons(data = shade, fillColor = ifm_cols[ifm_cls(shade$pct_gap, ifm_brk_s)], fillOpacity = 0.7, color = "#FFFFFF", weight = 0.3,
+                    label = lapply(ifm_hover(shade), HTML), group = g_ifm_s, options = pathOptions(pane = "gapshade")) %>%
+    addCircleMarkers(data = circ, radius = ifm_rad(circ$gap, k), stroke = TRUE, color = "#FFFFFF", weight = 0.8, fillColor = "#7A0177", fillOpacity = 0.55,
+                     label = lapply(ifm_hover(circ), HTML), group = g_ifm_c, options = pathOptions(pane = "gapcirc"))
+}
+ifm_x_hover <- paste0("<b>Block group ", ifm_x_ll$geoid, "</b><br>Not compared: ",
+                      ifelse(ifm_x_ll$share_in_city < .99, "partly outside the City",
+                             ifelse(ifm_x_ll$hu < 10, "under 10 Census housing units", "under 10 Assessor residential units (housing on land coded government, institutional or commercial)")))
+ifm_named <- function(ids, v) as.list(setNames(v, ids))
+m_ifm <- leaflet_base(height = 660, bm_key = "city") %>% fit_to(city_fit_sf) %>%
+  addPolygons(data = ifm_k_ll, layerId = ~geoid, fillColor = ifm_cols[ifm_cls(ifm_k_ll$pct_gap, ifm_brk_s)], fillOpacity = 0.8, color = "#FFFFFF", weight = 0.3,
+              label = lapply(ifm_hover(ifm_k_ll, adu = FALSE), HTML)) %>%
+  addPolygons(data = ifm_x_ll, fillColor = "#FFFFFF", fillOpacity = 0.6, color = "#BBBBBB", weight = 0.4, dashArray = "2,3", label = lapply(ifm_x_hover, HTML)) %>%
+  addPolygons(data = to_ll(st_simplify(cpa_sf, preserveTopology = TRUE, dTolerance = 50), digits = 5), fill = FALSE, color = "#555555", weight = 0.8,
+              options = pathOptions(interactive = FALSE, pane = "lines")) %>%
+  addPolygons(data = to_ll(filter(cpa_sf, cpa %in% focus_cpas), digits = 5), fill = FALSE, color = "black", weight = 2.2, options = pathOptions(interactive = FALSE, pane = "lines")) %>%
+  addLegend("bottomright", colors = ifm_cols, labels = ifm_lab_s, title = "Census minus Assessor,<br>share of Census units", opacity = 0.85, className = "info legend lg-share") %>%
+  addLegend("bottomright", colors = ifm_cols, labels = ifm_lab_n, title = "Census minus Assessor,<br>housing units", opacity = 0.85, className = "info legend lg-units") %>%
+  ifm_switch(list(c("share", "Share of Census units"), c("units", "Number of units")),
+             list(share = ifm_named(ifm_k_ll$geoid, ifm_cols[ifm_cls(ifm_k_ll$pct_gap, ifm_brk_s)]),
+                  units = ifm_named(ifm_k_ll$geoid, ifm_cols[ifm_cls(ifm_k_ll$gap, ifm_brk_n)])), title = "Census minus Assessor")
+ifm_cpa <- st_drop_geometry(gk) %>% filter(!is.na(cpa_bg)) %>% group_by(cpa = cpa_bg) %>%
+  summarise(bgs = n(), hu = sum(hu), asr = sum(units_dwell), gap_pos = sum(pmax(gap, 0)), gap = sum(gap), .groups = "drop") %>% mutate(pct = gap / hu)
+ifm_top3 <- ifm_cpa %>% arrange(desc(gap)) %>% slice_head(n = 3)
+tagList(tags$p(tags$b("Census housing units minus Assessor units, 2020 Census and 2021 roll, City of Los Angeles block groups")), m_ifm,
+        tags$p(style = "font-size: 12px;", paste0(
+          "Switch between the gap as a share of each block group's Census housing units and as a number of units (top right); hover for the counts. ",
+          "Pink to purple: the Census counted more homes than the Assessor records (likely unpermitted housing). Teal: the Assessor records more. Dashed white: block groups not compared. ",
+          "Assessor units are units on properties with dwelling units (residential use codes plus store and residential, 121x, and office and residential, 172x), excluding parcels built in 2020. ",
+          fmt(nrow(gk)), " block groups compared. Six candidate CPAs outlined in black; grey lines: other CPAs. ", basemap_credit, ".")))
+```
+
+Across the `r fmt(nrow(gk))` block groups compared, the Census counted **`r fmt(sum(gk$hu))`** housing units and the Assessor recorded **`r fmt(sum(gk$units_dwell))`**, a net gap of **`r fmt(sum(gk$gap))` units (`r pct(sum(gk$gap) / sum(gk$hu))`)**. `r fmt(sum(gk$gap > 0))` block groups have more Census units than Assessor units and `r fmt(sum(gk$gap < 0))` have fewer; counting only the first group, `r fmt(sum(pmax(gk$gap, 0)))` units are missing from the roll. The largest net gaps by CPA are in `r ifm_top3$cpa[1]` (`r fmt(ifm_top3$gap[1])`), `r ifm_top3$cpa[2]` (`r fmt(ifm_top3$gap[2])`) and `r ifm_top3$cpa[3]` (`r fmt(ifm_top3$gap[3])`).
+
+### Change since 2010
+
+To see where likely unpermitted housing grew, the same comparison is run for 2010: 2010 Census housing units against units on the 2011 roll, properties with dwelling units only, dropping parcels built in 2010. This is the replication of Crane's Table 2 with the dwelling-unit definition (mean 25.7 and median 10 per block group, against her 19 and 9).
+
+Block groups were redrawn between the two censuses, so the two years are compared on **tract groups**: the smallest sets of census tracts that cover the same ground in 2010 and 2020, the same groups this report uses for homeownership change (a link between a 2010 and a 2020 tract counts when the shared land is at least 5% of either tract). Most tract groups are a single tract that did not change; where tracts were split or merged, the group holds all of the pieces. Each year's block groups are summed to their tract group, and a tract group is compared when every block group in it is compared in both years (at least 99% inside the City, and 10 or more units in both sources). A tract group belongs to a CPA when all of its tracts do in the report's tract assignment.
+
+**Change** = gap in 2020 − gap in 2010, in units and in percentage points of Census units. It splits exactly into the two sides: housing units the Census added, less units the Assessor added.
+
+A change in the gap is not the same as new unpermitted construction:
+
+- **Legalization and catch-up lower the gap.** An existing unpermitted unit that was legalized as an ADU after 2017, or a permitted unit the Assessor finally recorded, moves from the gap onto the roll.
+- **The 2020 Census found housing differently.** For 2020 the Census Bureau checked addresses from aerial and street imagery in the office before sending canvassers, where 2010 canvassed in the field. Better coverage of back units would raise the 2020 Census count, and so the gap, without any new construction.
+- **Demolitions and conversions** move both sides, and the Assessor records them on its own schedule.
+
+```{r ifm-change}
+# Tract groups: the stage 5 groups (lab, from the tract relationship file, 5% rule). grp_of() reads them for one census year.
+ifm_grp_of <- function(yr) tibble(tract = sub("^n\\d\\d_", "", names(lab)), grp = unname(lab))[str_starts(names(lab), paste0("n", yr, "_")), ]
+ifm_side20 <- ifm_bg_county %>% transmute(geoid = GEOID) %>%
+  left_join(st_drop_geometry(ifm_bg) %>% select(geoid, share_in_city, hu, units_dwell, in_universe), by = "geoid") %>%
+  mutate(share_in_city = coalesce(share_in_city, 0), in_universe = coalesce(in_universe, FALSE), tract = substr(geoid, 1, 11)) %>%
+  left_join(ifm_grp_of("20"), by = "tract")
+ifm_bg10_county <- st_read(ifm_zip(params$path_ifm_bg10), quiet = TRUE) %>% st_drop_geometry() %>% transmute(geoid = GEOID10)
+ifm_side10 <- ifm_bg10_county %>% left_join(ifm10 %>% select(geoid, share_in_city, hu, units_dwell, in_universe), by = "geoid") %>%
+  mutate(share_in_city = coalesce(share_in_city, 0), in_universe = coalesce(in_universe, FALSE), tract = substr(geoid, 1, 11)) %>%
+  left_join(ifm_grp_of("10"), by = "tract")
+ifm_grp_sum <- function(d, yr) d %>% filter(!is.na(grp)) %>% group_by(grp) %>%
+  summarise(n_tr = n_distinct(tract), city = all(share_in_city >= .99), univ = all(in_universe),
+            hu = sum(coalesce(hu, 0)), asr = sum(coalesce(units_dwell, 0)), .groups = "drop") %>% rename_with(~ paste0(.x, yr), -grp)
+ifm_chg_all <- inner_join(ifm_grp_sum(ifm_side10, "10"), ifm_grp_sum(ifm_side20, "20"), by = "grp")
+ifm_chg <- ifm_chg_all %>% filter(univ10, univ20) %>%
+  mutate(gap10 = hu10 - asr10, gap20 = hu20 - asr20, d_gap = gap20 - gap10, d_hu = hu20 - hu10, d_asr = asr20 - asr10,
+         sh10 = gap10 / hu10, sh20 = gap20 / hu20, d_sh = sh20 - sh10, changed = n_tr10 > 1 | n_tr20 > 1)
+qa_add(7, "Gap change: change = Census units added - Assessor units added, every tract group", nrow(ifm_chg), sum(ifm_chg$d_gap == ifm_chg$d_hu - ifm_chg$d_asr),
+       all(ifm_chg$d_gap == ifm_chg$d_hu - ifm_chg$d_asr), stop_if_fail = TRUE)
+ifm_chg_sf <- ifm_bg %>% select(geoid) %>% inner_join(select(ifm_side20, geoid, grp), by = "geoid") %>% filter(grp %in% ifm_chg$grp) %>%
+  group_by(grp) %>% summarise(.groups = "drop") %>% inner_join(ifm_chg, by = "grp")
+ifm_gcx <- ifm_side20 %>% filter(grp %in% ifm_chg$grp) %>% distinct(grp, tract) %>% left_join(select(city_xwalk, tract = GEOID, cpa), by = "tract") %>%
+  group_by(grp) %>% summarise(cpa_grp = if (n_distinct(cpa) == 1 && !anyNA(cpa)) first(cpa) else NA_character_,
+                              tracts = paste(sort(as.numeric(substr(tract, 6, 11)) / 100), collapse = ", "), .groups = "drop")
+ifm_adu_grp <- adu_pts %>% filter(coalesce(issue_year <= 2019, FALSE)) %>% st_join(select(ifm_chg_sf, grp), join = st_within) %>% st_drop_geometry() %>%
+  filter(!is.na(grp)) %>% count(grp, wt = units, name = "adu_pre")
+ifm_chg_sf <- ifm_chg_sf %>% left_join(ifm_gcx, by = "grp") %>% left_join(ifm_adu_grp, by = "grp") %>% mutate(adu_pre = coalesce(adu_pre, 0))
+ifm_chg_tot <- st_drop_geometry(ifm_chg_sf) %>% summarise(n = n(), hu10 = sum(hu10), asr10 = sum(asr10), gap10 = sum(gap10), hu20 = sum(hu20), asr20 = sum(asr20), gap20 = sum(gap20))
+ifm_k10 <- filter(ifm10, in_universe)
+tibble(` ` = c("Census housing units", "Assessor units, properties with dwelling units", "Gap (Census minus Assessor)", "Gap, share of Census units"),
+       `2010 Census, 2011 roll` = c(fmt(ifm_chg_tot$hu10), fmt(ifm_chg_tot$asr10), fmt(ifm_chg_tot$gap10), pct(ifm_chg_tot$gap10 / ifm_chg_tot$hu10)),
+       `2020 Census, 2021 roll` = c(fmt(ifm_chg_tot$hu20), fmt(ifm_chg_tot$asr20), fmt(ifm_chg_tot$gap20), pct(ifm_chg_tot$gap20 / ifm_chg_tot$hu20)),
+       Change = c(fmt(ifm_chg_tot$hu20 - ifm_chg_tot$hu10), fmt(ifm_chg_tot$asr20 - ifm_chg_tot$asr10), fmt(ifm_chg_tot$gap20 - ifm_chg_tot$gap10),
+                  paste0(fmt(100 * (ifm_chg_tot$gap20 / ifm_chg_tot$hu20 - ifm_chg_tot$gap10 / ifm_chg_tot$hu10), 1), " pts"))) %>%
+  tbl(caption = paste0("The two comparisons on the same ground: ", fmt(ifm_chg_tot$n), " tract groups compared in both years"),
+      note = paste0("Tract groups whose block groups are all compared in both years. Totals on each year's own compared block groups: ", fmt(sum(ifm_k10$gap)), " (2010, ", fmt(nrow(ifm_k10)), " block groups) and ",
+                    fmt(sum(gk$gap)), " (2020, ", fmt(nrow(gk)), "); the tract groups leave out the City's edge and tract groups holding a block group that is not compared."))
+ifm_alt <- ifm_chg_all %>% filter(city10, city20) %>% summarise(n = n(), g10 = sum(hu10 - asr10), g20 = sum(hu20 - asr20))
+```
+
+Without the 10-unit rule (every tract group whose block groups lie at least 99% inside the City in both years), `r fmt(ifm_alt$n)` tract groups are compared and the gap goes from `r fmt(ifm_alt$g10)` to `r fmt(ifm_alt$g20)`.
+
+#### Where likely unpermitted housing grew since 2010, mapped
+
+```{r ifm-change-map}
+ifm_cbrk_s <- c(-Inf, -.05, -.02, .02, .05, .10, Inf)
+ifm_clab_s <- c("Fell 5+ points", "Fell 2–5 points", "Little change (within 2 points)", "Rose 2–5 points", "Rose 5–10 points", "Rose 10+ points")
+ifm_cbrk_n <- c(-Inf, -50, -10, 10, 50, 100, Inf)
+ifm_clab_n <- c("Fell by 50+ units", "Fell by 10–50", "Within 10 units", "Rose by 10–50", "Rose by 50–100", "Rose by 100+")
+ifm_ccols <- c("#01665E", "#5AB4AC", "#E0E0E0", "#F768A1", "#C51B8A", "#7A0177")
+ifm_chg_hover <- function(d) paste0(
+  "<b>Tract ", ifelse(d$changed, "group ", ""), d$tracts, "</b>", ifelse(is.na(d$cpa_grp), " &middot; tracts in more than one CPA", paste0(" &middot; ", d$cpa_grp)),
+  ifelse(d$changed, "<br><i>Tracts split or merged between 2010 and 2020; compared as one group</i>", ""),
+  "<br><b>2010</b>: Census ", fmt(d$hu10), ", Assessor ", fmt(d$asr10), ", gap ", ifm_sgn(d$gap10), " (", pct(d$sh10), ")",
+  "<br><b>2020</b>: Census ", fmt(d$hu20), ", Assessor ", fmt(d$asr20), ", gap ", ifm_sgn(d$gap20), " (", pct(d$sh20), ")",
+  "<br><b>Change in the gap: ", ifm_sgn(d$d_gap), " units, ", ifm_sgn(100 * d$d_sh, 1), " points</b>",
+  "<br>Census added ", ifm_sgn(d$d_hu), " units; the Assessor added ", ifm_sgn(d$d_asr),
+  "<br>ADU units permitted 2010 to 2019: ", fmt(d$adu_pre))
+ifm_chg_ll <- ifm_chg_sf %>% st_simplify(preserveTopology = TRUE, dTolerance = 50) %>% to_ll(digits = 4)          # citywide map
+ifm_chg_ll_fine <- ifm_chg_sf %>% st_simplify(preserveTopology = TRUE, dTolerance = 25) %>% to_ll(digits = 5)    # CPA maps
+ifm_chg_ll$gid <- paste0("g", ifm_chg_ll$grp)
+m_ifm_chg <- leaflet_base(height = 660, bm_key = "city") %>% fit_to(city_fit_sf) %>%
+  addPolygons(data = ifm_chg_ll, layerId = ~gid, fillColor = ifm_ccols[ifm_cls(ifm_chg_ll$d_sh, ifm_cbrk_s)], fillOpacity = 0.8, color = "#FFFFFF", weight = 0.4,
+              label = lapply(ifm_chg_hover(ifm_chg_ll), HTML)) %>%
+  addPolygons(data = filter(ifm_chg_ll, changed), fill = FALSE, color = "#444444", weight = 0.8, dashArray = "3,3", options = pathOptions(interactive = FALSE, pane = "lines")) %>%
+  addPolygons(data = to_ll(st_simplify(cpa_sf, preserveTopology = TRUE, dTolerance = 50), digits = 5), fill = FALSE, color = "#555555", weight = 0.8, options = pathOptions(interactive = FALSE, pane = "lines")) %>%
+  addPolygons(data = to_ll(filter(cpa_sf, cpa %in% focus_cpas), digits = 5), fill = FALSE, color = "black", weight = 2.2, options = pathOptions(interactive = FALSE, pane = "lines")) %>%
+  addLegend("bottomright", colors = ifm_ccols, labels = ifm_clab_s, title = "Change in the gap, 2010 to 2020,<br>share of Census units", opacity = 0.85, className = "info legend lg-share") %>%
+  addLegend("bottomright", colors = ifm_ccols, labels = ifm_clab_n, title = "Change in the gap, 2010 to 2020,<br>housing units", opacity = 0.85, className = "info legend lg-units") %>%
+  ifm_switch(list(c("share", "Change in share of Census units"), c("units", "Change in units")),
+             list(share = ifm_named(ifm_chg_ll$gid, ifm_ccols[ifm_cls(ifm_chg_ll$d_sh, ifm_cbrk_s)]),
+                  units = ifm_named(ifm_chg_ll$gid, ifm_ccols[ifm_cls(ifm_chg_ll$d_gap, ifm_cbrk_n)])), title = "Change in the gap")
+ifm_up <- sum(ifm_chg_sf$d_sh >= .02); ifm_dn <- sum(ifm_chg_sf$d_sh <= -.02)
+tagList(tags$p(tags$b("Change in the Census–Assessor gap, 2010 Census and 2011 roll to 2020 Census and 2021 roll, by tract group")), m_ifm_chg,
+        tags$p(style = "font-size: 12px;", paste0(
+          "Pink to purple: the gap grew, so more of the area's housing is missing from the roll than in 2010; teal: it shrank. Switch between the change in percentage points of Census units and in units (top right); hover for both years and how each side moved. ",
+          "Tract groups: census tracts compared as they were drawn in both years, with split or merged tracts grouped (dashed outline). ", fmt(nrow(ifm_chg_sf)), " tract groups whose block groups are all compared in both years; the City's edge and tract groups holding a block group that is not compared are left blank. ",
+          "Assessor units are units on properties with dwelling units in both years. Six candidate CPAs outlined in black. ", basemap_credit, ".")))
+```
+
+The gap held roughly steady citywide, from **`r fmt(ifm_chg_tot$gap10)` to `r fmt(ifm_chg_tot$gap20)` units** on the same ground, but it moved around. It rose by 2 points or more of Census units in **`r fmt(ifm_up)` tract groups** and fell by as much in **`r fmt(ifm_dn)`**. The Census added `r fmt(ifm_chg_tot$hu20 - ifm_chg_tot$hu10)` housing units over the decade and the Assessor `r fmt(ifm_chg_tot$asr20 - ifm_chg_tot$asr10)`, so most new housing reached the roll.
+
+```{r ifm-change-cpa}
+ifm_not_ranked <- c("Port of Los Angeles", "Los Angeles International Airport")   # not ranked in this report (as not_ranked in the citywide section)
+ifm_cc_chg <- st_drop_geometry(ifm_chg_sf) %>% filter(!is.na(cpa_grp), !cpa_grp %in% ifm_not_ranked) %>% group_by(cpa = cpa_grp) %>%
+  summarise(n = n(), hu10 = sum(hu10), gap10 = sum(gap10), hu20 = sum(hu20), gap20 = sum(gap20), d_hu = sum(d_hu), d_asr = sum(d_asr), adu_pre = sum(adu_pre), .groups = "drop") %>%
+  mutate(sh10 = gap10 / hu10, sh20 = gap20 / hu20, d_sh = sh20 - sh10, d_gap = gap20 - gap10) %>% arrange(desc(d_sh))
+ifm_left_out <- sum(ifm_chg_sf$d_gap[is.na(ifm_chg_sf$cpa_grp) | ifm_chg_sf$cpa_grp %in% ifm_not_ranked])
+qa_add(7, "Gap change table: CPA rows plus tract groups in more than one CPA sum to the total change",
+       fmt(ifm_chg_tot$gap20 - ifm_chg_tot$gap10), fmt(sum(ifm_cc_chg$d_gap) + ifm_left_out),
+       sum(ifm_cc_chg$d_gap) + ifm_left_out == ifm_chg_tot$gap20 - ifm_chg_tot$gap10, stop_if_fail = TRUE)
+ifm_cc_chg %>% transmute(CPA = cpa, `Tract groups` = n,
+                         `Gap 2010` = fmt(gap10), `Share 2010` = pct(sh10), `Gap 2020` = fmt(gap20), `Share 2020` = pct(sh20),
+                         `Change, units` = ifm_sgn(d_gap), `Change, points` = ifm_sgn(100 * d_sh, 1),
+                         `Census units added` = ifm_sgn(d_hu), `Assessor units added` = ifm_sgn(d_asr), `ADU units permitted 2010 to 2019` = fmt(adu_pre)) %>%
+  tbl(caption = "Change in the Census–Assessor gap by CPA, 2010 to 2020, sorted by the change in share",
+      note = paste0("A tract group belongs to a CPA when all of its tracts do in the report's tract assignment; ", sum(is.na(ifm_chg_sf$cpa_grp)), " tract groups whose tracts fall in more than one CPA are left out. Change in units = Census units added minus Assessor units added. Candidate CPAs highlighted. Click a column header to sort.")) %>%
+  sort_tbl(which(ifm_cc_chg$cpa %in% focus_cpas))
+ifm_top_up <- ifm_cc_chg %>% slice_head(n = 3); ifm_top_dn <- ifm_cc_chg %>% arrange(d_sh) %>% slice_head(n = 3)
+ifm_fc_chg <- ifm_cc_chg %>% filter(cpa %in% focus_cpas) %>% arrange(desc(d_sh))
+```
+
+The gap grew most, as a share of housing, in `r ifm_top_up$cpa[1]` (`r ifm_sgn(100 * ifm_top_up$d_sh[1], 1)` points), `r ifm_top_up$cpa[2]` (`r ifm_sgn(100 * ifm_top_up$d_sh[2], 1)`) and `r ifm_top_up$cpa[3]` (`r ifm_sgn(100 * ifm_top_up$d_sh[3], 1)`), and fell most in `r ifm_top_dn$cpa[1]` (`r ifm_sgn(100 * ifm_top_dn$d_sh[1], 1)`), `r ifm_top_dn$cpa[2]` (`r ifm_sgn(100 * ifm_top_dn$d_sh[2], 1)`) and `r ifm_top_dn$cpa[3]` (`r ifm_sgn(100 * ifm_top_dn$d_sh[3], 1)`). Among the candidate CPAs: `r paste0(ifm_fc_chg$cpa, " ", ifm_sgn(100 * ifm_fc_chg$d_sh, 1), " points", collapse = "; ")`.
+
+
 # Citywide
 
 The citywide section covers every Community Plan Area. Each project is assigned to the CPA of its parcel (APN, then City PIN, then coordinates), and to the permit's CPA text only when no parcel is found. The report counts `r fmt(nrow(adu))` ADUs with `r fmt(sum(adu$units))` units: `r fmt(sum(adu$units[adu$source_tag == tag_levels[1]]))` units on LADBS permitted ADUs (`r ladbs_window`), `r fmt(sum(adu$units[adu$source_tag == tag_levels[2]]))` on older permitted ADUs (2010 to 2016) and `r fmt(sum(adu$units[adu$source_tag == tag_levels[3]]))` grandfathered ADUs from the 2026 Assessor roll. Every table, chart and map below counts the three groups together.
@@ -2480,7 +2874,7 @@ m_c3 <- leaflet_base(height = 620, bm_key = "city") %>% fit_to(cpa_map_sf) %>%
   addPolygons(data = c3_ll, layerId = ~cpa, fillColor = unname(cols_c3$n_all), fillOpacity = 0.75,
               color = "white", weight = 1, label = lapply(lab_c3, HTML), group = "c3") %>%
   addPolygons(data = to_ll(filter(cpa_map_sf, cpa %in% focus_cpas), digits = 5), fill = FALSE, color = "black", weight = 2.2,
-              options = pathOptions(interactive = FALSE)) %>%   # outline only: hover reaches the layer below
+              options = pathOptions(interactive = FALSE, pane = "lines")) %>%   # outline only: hover reaches the layer below
   addLegend("bottomright", pal = pal_n, values = brk_n, title = "ADU units", opacity = 0.8,
             className = "info legend leg-n") %>%
   addLegend("bottomright", pal = pal_sh, values = brk_sh, title = "Share of the City's<br>ADU units", opacity = 0.8,
@@ -2526,6 +2920,12 @@ m_c3 <- leaflet_base(height = 620, bm_key = "city") %>% fit_to(cpa_map_sf) %>%
       el.addEventListener('change', update);
       update();
     }", data = list(cols = cols_c3))
+# Census-Assessor gap overlay (Data and methods): circles on by default, block-group shading off
+m_c3 <- m_c3 %>% add_gap_layers(ifm_k_ll, k = 0.4) %>%
+  addLegend("bottomleft", colors = "#7A0177", labels = "Circle area = units the Census counts<br>beyond the Assessor (block groups, 10+)", opacity = 0.6, group = g_ifm_c) %>%
+  addLegend("bottomleft", colors = ifm_cols, labels = ifm_lab_s, title = "Census minus Assessor,<br>share of Census units", opacity = 0.85, group = g_ifm_s) %>%
+  addLayersControl(overlayGroups = c(g_ifm_c, g_ifm_s), position = "topleft", options = layersControlOptions(collapsed = FALSE)) %>%
+  hideGroup(g_ifm_s)
 qa_add(7, "CPA units map: unit counts on the map sum to the mapped CPAs' units", fmt(sum(cum_by_cpa$all_u)), fmt(sum(c3s$all_u)),
        sum(c3s$all_u) == sum(cum_by_cpa$all_u) && sum(c3s$comp_u) == sum(cum_by_cpa$comp_u), stop_if_fail = TRUE)
 chk_p100s <- c3s %>% st_drop_geometry() %>% select(cpa, p100_all_s) %>% inner_join(select(rk_sf$standings, cpa, per100), by = "cpa")
@@ -2539,7 +2939,88 @@ tagList(tags$p(tags$b(paste0("ADU units by Community Plan Area, ", window_label)
                       "Shares are of all ", fmt(city_units), " ADU units (", fmt(city_comp), " completed) permitted citywide; Port of Los Angeles and Los Angeles International Airport are not mapped. ",
                       "Per 100 single-family parcels uses the same denominator as the CPA rankings: parcels typed SFR in the 2026 Assessor roll, assigned by interior point; the numerator includes ADUs on multi-family parcels. ",
                       "The Units control filters by status: all units, completed, in progress or stalled. Counts for every status share one set of color bins, so for in-progress and stalled units the share of the City's units shows the pattern more clearly. Choose \"Single-family only\" to count ADU units on single-family properties alone: the counts, the shares (of the City's ", fmt(city_units_s), " single-family ADU units; ", fmt(city_comp_s), " completed) and the per-100 measure each switch, on the same color bins. ",
-                      "Completed = CofO, final inspection or CofC in the permit chain. Shared bins for all and completed units within each measure. ", basemap_credit, ".")))
+                      "Completed = CofO, final inspection or CofC in the permit chain. Shared bins for all and completed units within each measure. ",
+                      "Likely unpermitted housing (top left): purple circles sit on each block group where the 2020 Census counted at least 10 more housing units than the 2021 roll records, sized by that difference; tick \"Gap share\" to shade block groups by the gap as a share of Census units instead (see [Likely unpermitted housing](#likely-unpermitted-housing-the-censusassessor-gap)). ", basemap_credit, ".")))
+```
+
+### How the gap and ADU development line up by CPA
+
+```{r ifm-cpa-table}
+ifm_c3t <- ifm_cpa %>% filter(!cpa %in% not_ranked) %>%
+  left_join(st_drop_geometry(c3s) %>% select(cpa, all_u, p100_all), by = "cpa") %>%
+  mutate(r_adu = min_rank(desc(p100_all)), r_gap = min_rank(desc(pct))) %>% arrange(desc(pct))
+ifm_split <- sum(gk$gap[is.na(gk$cpa_bg) | gk$cpa_bg %in% not_ranked])
+qa_add(7, "Gap by CPA: net gaps by CPA plus block groups outside the ranked CPAs sum to the citywide net gap", fmt(sum(gk$gap)),
+       fmt(sum(ifm_c3t$gap) + ifm_split), sum(ifm_c3t$gap) + ifm_split == sum(gk$gap), stop_if_fail = TRUE)
+qa_add(7, "Gap by CPA: ADU units by CPA are the CPA map's units", fmt(sum(c3s$all_u[c3s$cpa %in% ifm_c3t$cpa])), fmt(sum(ifm_c3t$all_u)),
+       sum(ifm_c3t$all_u) == sum(c3s$all_u[c3s$cpa %in% ifm_c3t$cpa]), stop_if_fail = TRUE)
+ifm_c3t %>% transmute(CPA = cpa, `Block groups` = bgs, `Census units` = fmt(hu), `Assessor units` = fmt(asr),
+                      `Net gap` = fmt(gap), `Gap, % of Census units` = pct(pct), `Rank on gap %` = r_gap,
+                      `ADU units` = fmt(all_u), `ADU units per 100 single-family parcels` = fmt(p100_all, 1), `Rank on ADUs per 100` = r_adu) %>%
+  tbl(caption = "Census–Assessor gap and ADU units by CPA, sorted by gap share",
+      note = paste0("Block groups take the CPA of their tract in the report's tract assignment; ", sum(is.na(gk$cpa_bg)), " compared block groups are in tracts not assigned to a CPA and are left out of this table (net gap ", fmt(sum(gk$gap[is.na(gk$cpa_bg)])), "). ",
+                    "ADU units and units per 100 single-family parcels are the CPA map's, all three tags. Candidate CPAs highlighted. Click a column header to sort.")) %>%
+  sort_tbl(which(ifm_c3t$cpa %in% focus_cpas))
+ifm_r_sp <- cor(ifm_c3t$pct, ifm_c3t$p100_all, method = "spearman")
+```
+
+```{r ifm-overlap}
+ifm_q <- gk %>% st_drop_geometry() %>% filter(sfr_parcels >= 25) %>% mutate(adu_q = ntile(adu_p100, 5))
+ifm_q_tab <- ifm_q %>% group_by(adu_q) %>% summarise(n = n(), lo = min(adu_p100), hi = max(adu_p100), hu = sum(hu), gap_pos = sum(pmax(gap, 0)), gap = sum(gap),
+                                                      pre = sum(adu_u_pre_done), .groups = "drop") %>%
+  bind_rows(gk %>% st_drop_geometry() %>% filter(sfr_parcels < 25) %>%
+              summarise(adu_q = 6L, n = n(), lo = NA, hi = NA, hu = sum(hu), gap_pos = sum(pmax(gap, 0)), gap = sum(gap), pre = sum(adu_u_pre_done)))
+qa_add(7, "Gap and ADUs: block groups in the five fifths plus the few-single-family group = all compared", fmt(nrow(gk)), fmt(sum(ifm_q_tab$n)),
+       sum(ifm_q_tab$n) == nrow(gk), stop_if_fail = TRUE)
+qa_add(7, "Gap and ADUs: units missing from the roll sum to the citywide gross figure", fmt(sum(pmax(gk$gap, 0))), fmt(sum(ifm_q_tab$gap_pos)),
+       sum(ifm_q_tab$gap_pos) == sum(pmax(gk$gap, 0)), stop_if_fail = TRUE)
+ifm_q_pct <- ifm_q_tab$gap / ifm_q_tab$hu
+```
+
+Likely unpermitted housing is **heaviest where ADUs are scarcest**. Block groups with few single-family parcels, mostly apartment areas, have a gap of `r pct(ifm_q_pct[6])` of their Census units and hold `r pct(ifm_q_tab$gap_pos[6] / sum(ifm_q_tab$gap_pos))` of the units missing from the roll citywide. Among block groups with single-family housing, the gap is `r pct(ifm_q_pct[1])` in the fifth with the fewest ADUs per 100 single-family parcels and `r pct(min(ifm_q_pct[2:5]))` to `r pct(max(ifm_q_pct[2:5]))` in the other four. Across CPAs, the rank correlation between the gap share and ADU units per 100 single-family parcels is `r fmt(ifm_r_sp, 2)`. This matches what Crane found for 2010: most unpermitted housing is not where ADUs get permitted, and much of it is probably subdivided apartments and houses rather than backyard units. The exceptions are worth a closer look in the candidate CPAs, Arleta–Pacoima above all, where both are high.
+
+```{r ifm-overlap-table}
+ifm_q_tab %>% transmute(`ADU units per 100 single-family parcels` = ifelse(adu_q == 6, "Under 25 single-family parcels (mostly apartments)",
+                                                                           paste0(c("Lowest fifth", "Second fifth", "Middle fifth", "Fourth fifth", "Highest fifth")[pmin(adu_q, 5)], " (", fmt(lo, 1), " to ", fmt(hi, 1), ")")),
+                        `Block groups` = n, `Census units` = fmt(hu), `Net gap` = fmt(gap), `Gap, % of Census units` = pct(gap / hu),
+                        `Units missing where the Census is higher` = fmt(gap_pos), `Share of the City's missing units` = pct(gap_pos / sum(gap_pos)),
+                        `ADU units permitted 2010 to 2019, now completed` = fmt(pre)) %>%
+  tbl(caption = "Block groups grouped by ADU units per 100 single-family parcels: where the gap falls",
+      note = "Fifths among the compared block groups with at least 25 single-family parcels on the 2021 roll. ADU units: all three tags. The last column is roughly the most the Assessor's recording lag could add to the gap in each group, if none of those ADUs had reached the 2021 roll (some finished after the roll).")
+```
+
+```{r sort-js, results='asis', echo=FALSE}
+# Click-to-sort for the tables wrapped by sort_tbl() (the CPA change table and the CPA gap table above)
+cat("<style>.sortable th { cursor: pointer; user-select: none; } .sortable th:hover { background: #F2F2F2; }
+.sortable th .arr { color: #999999; font-size: 10px; margin-left: 3px; } .sortable th.on .arr { color: #2C3E50; }</style>
+<script>
+(function () {
+  function val(td) {
+    var t = td.textContent.trim(), n = t.replace(/[,%+]|pts|points/g, '').replace(/\\u2212/g, '-').trim();
+    return (n !== '' && !isNaN(n)) ? parseFloat(n) : t.toLowerCase();
+  }
+  document.querySelectorAll('.sortable table').forEach(function (tb) {
+    var body = tb.tBodies[0]; if (!body || !tb.tHead) return;
+    var ths = tb.tHead.rows[tb.tHead.rows.length - 1].cells;
+    Array.prototype.forEach.call(ths, function (th, i) {
+      var a = document.createElement('span'); a.className = 'arr'; a.textContent = '\\u21C5'; th.appendChild(a);
+      th.title = 'Sort by this column';
+      th.addEventListener('click', function () {
+        var dir = th.getAttribute('data-dir') === 'desc' ? 'asc' : 'desc';
+        Array.prototype.forEach.call(ths, function (h) { h.removeAttribute('data-dir'); h.classList.remove('on'); h.querySelector('.arr').textContent = '\\u21C5'; });
+        th.setAttribute('data-dir', dir); th.classList.add('on'); a.textContent = dir === 'desc' ? '\\u25BC' : '\\u25B2';
+        var rows = Array.prototype.slice.call(body.rows);
+        rows.sort(function (r1, r2) {
+          var x = val(r1.cells[i]), y = val(r2.cells[i]), c;
+          if (typeof x === 'number' && typeof y === 'number') c = x - y; else c = String(x).localeCompare(String(y));
+          return dir === 'desc' ? -c : c;
+        });
+        rows.forEach(function (r) { body.appendChild(r); });
+      });
+    });
+  });
+})();
+</script>")
 ```
 
 ## ADU projects by issue year, mapped

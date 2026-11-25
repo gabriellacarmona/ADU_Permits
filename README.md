@@ -35,6 +35,17 @@ The `.Rmd`'s YAML params name the expected files; update the two paths (or the f
 if your download is a newer refresh, and re-check the Step 3 typo list against any
 project exceeding ~10 units.
 
+### Census–Assessor gap inputs (`Geographies/informality/`, not in the repo)
+
+The section on likely unpermitted housing compares Census housing units with Assessor
+units by block group, after Crane (2020). Its inputs come from the companion informality
+analysis (`Altadena_infomality`): the City's 2021 and 2011 Assessor rolls with parcel
+coordinates, 2020 and 2010 P.L. 94-171 housing units by block group, TIGER/Line block
+groups and places for 2010 and 2020, and that analysis's Table 2 comparison. The
+block-group tables built from them are saved in `data/derived/census_assessor_gap_bg2020.csv`
+and `data/derived/census_assessor_gap_bg2010.csv`, so a knit without `refresh` reads the
+rolls only when those files are missing; the maps still need the TIGER block-group files.
+
 ## Reproducing / updating
 
 Requires R with: `dplyr`, `tidyr`, `readr`, `stringr`, `purrr`, `tibble`, `ggplot2`,
