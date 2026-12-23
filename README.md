@@ -28,8 +28,6 @@ Gabriella Carmona · UCLA Latino Policy & Politics Institute
 | `handchecks/` | Hand-read samples of the rules, the ADU types settled by reading (`adu_type_read_by_hand.csv`), the tests of the type rules (`adu_type_tests.csv`), the number of ADUs read from the permits where the City's count differs (`adu_unit_counts.csv`) and the projects whose ADU a later permit dropped or removed (`adu_project_decisions.csv`) |
 | `docs/index.html` | The knitted report, **encrypted** (StatiCrypt) and served by GitHub Pages at the link above; all figures and animations are embedded inside it |
 | `data/derived/adu_projects_typed.csv` | One row per ADU project or application on every property type, with its status, type and tags. The report writes it when it is knit, and it is kept local with the rest of `data/derived/`, because some of those files hold parcel numbers; the variable dictionary is in the report's appendix |
-| `data/adu_projects.csv` | One row per ADU project (permit + its supplements), 2017–present |
-| `data/adu_properties_by_pin.csv` | One row per property (PIN): permits filed, units completed / in progress |
 | `data/sf_parcels_by_cpa.csv` | Single-family parcel counts per CPA (County Assessor 2025 roll) — ranking denominator |
 | `data/cpa_boundaries.geojson` | Community Plan Area boundaries (LA City Planning GeoHub) |
 | `data/parcels_focus.geojson` | Parcel polygons for the three focus CPAs (County Assessor) |

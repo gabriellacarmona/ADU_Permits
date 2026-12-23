@@ -29,3 +29,6 @@ ADU Permits/
 Geographies/
 .staging_tmp/
 archive/
+# Older project files with parcel numbers: kept local
+adu_projects.csv
+adu_properties_by_pin.csv
