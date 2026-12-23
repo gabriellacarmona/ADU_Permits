@@ -1,0 +1,17 @@
+table,name,drawn,read,agree
+round,First,600 drawn at random from four communities,600,584
+round,"First, less common types",400 of the less common types and hardest wording,400,370
+round,Second,Types whose rules were corrected,200,184
+round,"Second, changed types",Projects that got a different type from the corrected rules,100,85
+round,Third,Types whose rules were corrected,170,158
+round,"Third, changed types",Projects that got a different type from the corrected rules,30,30
+round,"Fourth, after the author's review","All types, with more of the less common ones",146,137
+round,Fifth,Space inside the house and other separate buildings,95,91
+round,Author's check,"100 drawn from every type and status, read by the author on December 23, 2026",100,95
+round,"Sixth, after the author's check","All types, with more new buildings and less common types",150,147
+kind,Converted garage,Sixth,24,24
+kind,New separate unit in the yard,Sixth,52,51
+kind,Addition attached to the house,Sixth,27,27
+kind,Space converted inside the house,Sixth,21,20
+kind,"Other, separate building converted",Sixth,18,17
+kind,Legalizing an unpermitted unit,Sixth,8,8

@@ -19,3 +19,13 @@ adu_*.gif
 .Renviron
 # Census-Assessor gap inputs (Assessor rolls, Census and TIGER files)
 Geographies/informality/
+# Address-level property lists: kept local, never pushed
+survey_lists/
+# Files the report writes; some hold parcel numbers, so they are kept local
+data/derived/
+data/cache/
+# Raw inputs over GitHub's 100 MB limit
+ADU Permits/
+Geographies/
+.staging_tmp/
+archive/

@@ -1,0 +1,300 @@
+project_root,decision,how,units_after,units_removed,permit_issued,later_permits,reason
+12010-20000-00296,out,Dropped from the plans,0,1,yes,12010-20001-00296,A later permit dropped the ADU
+17014-20000-03405,keep,,1,0,yes,17014-20002-03405,The ADU was not removed
+17014-20000-04135,out,Dropped from the plans,0,1,yes,17014-20001-04135,A later permit dropped the ADU
+17014-30000-00877,out,Dropped from the plans,0,1,yes,17014-30001-00877,A later permit dropped the ADU
+17016-20000-24233,out,Dropped from the plans,0,1,yes,17016-20001-24233,A later permit dropped the ADU
+17016-20000-25589,out,Dropped from the plans,0,1,yes,17016-20001-25589,A later permit dropped the ADU
+18014-20000-00623,out,Dropped from the plans,0,1,yes,18014-20001-00623,A later permit dropped the ADU
+18014-30000-00882,out,Dropped from the plans,0,1,yes,18014-30001-00882,A later permit dropped the ADU
+18014-30000-02423,out,Dropped from the plans,0,1,yes,18014-20003-02423,A later permit dropped the ADU
+18016-20000-16157,out,Dropped from the plans,0,1,yes,18016-20001-16157;18016-20002-16157;18016-20003-16157,A later permit dropped the ADU
+19014-20000-03737,out,Dropped from the plans,0,1,yes,19014-20001-03737,A later permit dropped the ADU
+19016-10000-26803,out,Dropped from the plans,0,1,yes,19016-10001-26803,A later permit dropped the ADU
+20014-10000-02120,out,Dropped from the plans,0,1,yes,20014-10001-02120,A later permit dropped the ADU
+20014-30000-00492,out,Dropped from the plans,0,1,yes,20014-30003-00492,A later permit dropped the ADU
+20016-10000-03540,out,Dropped from the plans,0,1,yes,20016-10001-03540,A later permit dropped the ADU
+20016-10000-04842,out,Dropped from the plans,0,1,yes,20016-10001-04842,A later permit dropped the ADU
+20016-30000-30797,out,Dropped from the plans,0,1,yes,20016-30005-30797,A later permit dropped the ADU
+21014-10000-03576,out,Dropped from the plans,0,1,yes,21014-20001-03576,A later permit dropped the ADU
+21014-30000-06027,out,Dropped from the plans,0,1,yes,21014-10001-06027,A later permit dropped the ADU
+21016-10000-07849,out,Dropped from the plans,0,1,yes,21016-10001-07849,A later permit dropped the ADU
+22010-30000-03462,out,Dropped from the plans,0,1,yes,22010-30001-03462,A later permit dropped the ADU
+22014-10000-02095,out,Dropped from the plans,0,1,yes,22014-20001-02095,A later permit dropped the ADU
+22016-10000-23046,keep,,1,1,yes,22016-10002-23046,Part of the project was removed from plans
+22016-20000-17136,keep,,1,1,yes,22016-20001-17136,Part of the project was removed from plans
+23010-20000-01123,out,Dropped from the plans,0,1,yes,23010-20001-01123,A later permit dropped the ADU
+23014-20000-00838,out,Dropped from the plans,0,1,yes,23014-20001-00838,A later permit dropped the ADU
+23014-20000-05337,keep,,1,1,yes,23014-20002-05337,Part of the project was removed from plans
+24014-20000-01124,drop,,0,0,yes,24014-20003-01124,"Recorded by mistake, no ADU was ever planned"
+24014-20000-05196,out,Dropped from the plans,0,1,yes,24014-20002-05196,A later permit dropped the ADU
+24016-10000-39454,keep,,1,1,yes,24016-10001-39454,Part of the project was removed from plans
+24016-20000-26437,out,Dropped from the plans,0,2,yes,24016-20001-26437,A later permit dropped the ADU
+24016-20000-29494,fewer units,,1,1,yes,24016-20001-29494,Part of the project was removed from plans
+17016-20000-27264,out,Dropped from the plans,0,1,yes,17016-20002-27264,A later permit dropped the ADU
+18010-20000-04868,out,Dropped from the plans,0,1,yes,18010-20001-04868,A later permit dropped the ADU
+18016-20000-09327,out,Dropped from the plans,0,1,yes,18016-20001-09327,A later permit dropped the ADU
+19010-20000-01585,keep,,1,0,yes,19010-20001-01585,Kept after review
+21010-10000-05155,out,Dropped from the plans,0,1,yes,21010-10001-05155,A later permit dropped the ADU
+21014-10000-01340,fewer units,,1,1,yes,21014-10002-01340,Part of the project was removed from plans
+22016-10000-06714,keep,,1,1,yes,22016-10002-06714,Part of the project was removed from plans
+22016-20000-12031,keep,,1,1,yes,22016-20001-12031,Part of the project was removed from plans
+24016-20000-14495,keep,,1,1,yes,24016-20001-14495,Part of the project was removed from plans
+20016-10000-30700,keep,,10,1,yes,20016-10002-30700,Part of the project was removed from plans
+21010-10000-06253,keep,,1,1,yes,21010-10002-06253,Part of the project was removed from plans
+24016-10000-12792,keep,,4,1,yes,24016-10001-12792,Part of the project was removed from plans
+21014-10000-00230,keep,,1,0,yes,21014-10005-00230,The ADU was not removed
+20016-10000-31410,fewer units,,8,2,yes,20016-10001-31410,Part of the project was removed from plans
+25016-10000-17172,fewer units,,1,1,yes,25016-10001-17172,Part of the project was removed from plans
+19016-70000-31577,out,Dropped from the plans,0,1,yes,19016-20001-31577,A later permit dropped the ADU
+21016-20000-01996,out,Dropped from the plans,0,2,yes,21016-10001-01996,A later permit dropped the ADU
+21010-20000-02547,out,Dropped from the plans,0,1,yes,21010-20001-02547,A later permit dropped the ADU
+21016-20000-20990,out,Dropped from the plans,0,1,yes,21016-20002-20990;21016-20003-20990,A later permit dropped the ADU
+22016-20000-33403,out,Dropped from the plans,0,1,yes,22016-20001-33403,A later permit dropped the ADU
+22016-10000-15754,drop,,0,0,yes,22016-10001-15754,Same ADU is counted under another permit
+22016-10000-17679,out,Dropped from the plans,0,1,yes,22016-10001-17679,A later permit dropped the ADU
+22016-10000-18725,out,Dropped from the plans,0,1,yes,22016-10001-18725,A later permit dropped the ADU
+23016-10000-31473,out,"Built, then removed",0,0,yes,23016-10001-31473,"ADU was finished, then converted"
+23016-10000-05718,out,Dropped from the plans,0,1,yes,23016-20002-05718,A later permit dropped the ADU
+24010-20000-03090,out,Dropped from the plans,0,1,yes,24010-10001-03090,A later permit dropped the ADU
+24014-20000-05161,out,Dropped from the plans,0,1,yes,24014-20001-05161,A later permit dropped the ADU
+24016-20000-28600,out,Dropped from the plans,0,1,yes,24016-20001-28600,A later permit dropped the ADU
+24016-20000-24024,keep,,1,0,yes,24016-20001-24024,The ADU was not removed
+25010-20000-01974,out,Dropped from the plans,0,1,yes,25010-20002-01974,A later permit dropped the ADU
+25016-20000-20222,out,Dropped from the plans,0,1,yes,25016-20001-20222,A later permit dropped the ADU
+19014-20000-00144,keep,,1,0,yes,19014-20002-00144,The ADU was not removed
+19010-20000-02210,keep,,1,0,yes,19010-20001-02210,The ADU was not removed
+20016-10000-27648,keep,,1,0,yes,20016-10001-27648,The ADU was not removed
+21010-20000-05161,drop,,0,0,yes,21010-20001-05161,Same ADU is counted under another permit
+22010-20000-04186,keep,,1,0,yes,22010-20001-04186,The ADU was not removed
+22010-10000-00795,keep,,1,0,yes,22010-10001-00795,The ADU was not removed
+22014-20000-00914,keep,,1,0,yes,22014-20001-00914,The ADU was not removed
+22014-20000-03222,keep,,2,0,yes,22014-20001-03222,The ADU was not removed
+22014-20000-03569,out,Dropped from the plans,0,1,yes,22014-20001-03569,A later permit dropped the ADU
+22010-20000-03913,keep,,1,0,yes,22010-20001-03913,The ADU was not removed
+20014-70000-00655,out,Dropped from the plans,0,1,yes,20014-70001-00655,A later permit dropped the ADU
+24014-10000-03229,keep,,1,1,yes,24014-10001-03229,Part of the project was removed from plans
+24014-20000-05376,keep,,1,0,yes,24014-20001-05376,The ADU was not removed
+25014-30000-01849,keep,,1,0,yes,25014-30001-01849,The ADU was not removed
+14010-20000-02997,out,Dropped from the plans,0,1,yes,14010-20001-02997,A later permit dropped the ADU
+15016-10000-04543,out,Dropped from the plans,0,1,yes,15016-10001-04543,A later permit dropped the ADU
+15016-20000-25027,out,Dropped from the plans,0,1,yes,15016-20001-25027,A later permit dropped the ADU
+16014-20000-03453,keep,,1,0,yes,16014-20001-03453,The ADU was not removed
+17016-10000-07558,out,Dropped from the plans,0,1,yes,17016-10001-07558,A later permit dropped the ADU
+18016-20000-14546,out,Dropped from the plans,0,1,yes,18016-20001-14546,A later permit dropped the ADU
+19016-20000-06757,keep,,1,0,yes,19016-20003-06757,The ADU was not removed
+21010-10000-06032,keep,,1,0,yes,21010-10002-06032,The ADU was not removed
+22014-10000-05027,drop,,0,0,yes,22014-10003-05027,Same ADU is counted under another permit
+24016-20000-19285,keep,,2,0,yes,24016-20001-19285,Kept after review
+21016-10000-02984,out,Dropped from the plans,0,1,yes,21016-10001-02984,A later permit dropped the ADU
+17014-20000-05697,out,Dropped from the plans,0,1,yes,17014-20002-05697,A later permit dropped the ADU
+18016-20000-23615,out,Dropped from the plans,0,1,yes,18016-20001-23615,A later permit dropped the ADU
+21016-20000-14913,out,Dropped from the plans,0,1,yes,21016-20001-14913,A later permit dropped the ADU
+24016-20000-13183,out,Dropped from the plans,0,1,yes,24016-20002-13183,A later permit dropped the ADU
+17014-20000-04380,out,Dropped from the plans,0,1,yes,17014-20003-04380,A later permit dropped the ADU
+23014-20000-00579,out,Dropped from the plans,0,1,yes,23014-20003-00579,A later permit dropped the ADU
+20014-20000-05320,out,Dropped from the plans,0,1,yes,20014-20001-05320,A later permit dropped the ADU
+20014-20000-00202,drop,,0,0,yes,20014-20001-00202,"Recorded by mistake, no ADU was ever planned"
+20014-10000-02661,drop,,0,0,yes,20014-10002-02661,Same ADU is counted under another permit
+16010-10000-01328,out,Dropped from the plans,0,1,yes,16010-10005-01328,A later permit dropped the ADU
+22010-20000-03109,out,Dropped from the plans,0,1,yes,22010-20001-03109,A later permit dropped the ADU
+22016-10000-15060,out,Dropped from the plans,0,1,yes,22016-10002-15060,A later permit dropped the ADU
+17014-10000-04483,drop,,0,0,yes,17014-20003-04483,Same ADU is counted under another permit
+22014-20000-02731,out,Dropped from the plans,0,1,yes,22014-20001-02731,A later permit dropped the ADU
+18016-20000-20119,out,Dropped from the plans,0,1,yes,18016-20001-20119,A later permit dropped the ADU
+17010-20000-04370,out,Dropped from the plans,0,1,yes,17010-20003-04370,A later permit dropped the ADU
+21014-20000-03501,out,Dropped from the plans,0,1,yes,21014-20001-03501,A later permit dropped the ADU
+21016-30000-12480,out,Dropped from the plans,0,1,yes,21016-30003-12480,A later permit dropped the ADU
+20010-20000-03821,out,Dropped from the plans,0,1,yes,20010-20001-03821,A later permit dropped the ADU
+21014-20000-00915,out,Dropped from the plans,0,1,yes,21014-20001-00915,A later permit dropped the ADU
+19014-20000-01727,out,Dropped from the plans,0,1,yes,19014-20002-01727,A later permit dropped the ADU
+21014-30000-01369,out,Dropped from the plans,0,1,yes,21014-10001-01369,A later permit dropped the ADU
+23016-20000-24630,out,Dropped from the plans,0,1,yes,23016-20000-39836,A later permit dropped the ADU
+23014-20000-00365,out,Dropped from the plans,0,1,yes,24014-20000-00467,A later permit dropped the ADU
+17016-10000-11358,out,"Built, then removed",0,0,yes,19016-10000-29972,"ADU was finished, then converted"
+20014-10000-02964,out,Dropped from the plans,0,1,yes,22016-10000-30551,A later permit dropped the ADU
+23014-20000-04502,drop,,0,0,yes,23014-10001-04502,"Recorded by mistake, no ADU was ever planned"
+23010-30000-04980,out,Dropped from the plans,0,1,yes,23014-30001-05107,A later permit dropped the ADU
+24016-10000-14856,out,Dropped from the plans,0,1,yes,24016-10000-31241,A later permit dropped the ADU
+20016-10000-24777,fewer units,,1,1,yes,23016-10000-40276,Part of the project was removed from plans
+20016-20000-06180,keep,,1,0,yes,20016-20002-06180,"Read again, no permit clearly removes this ADU"
+17014-10000-04379,keep,,1,0,yes,17014-10003-04379,"Read again, no permit clearly removes this ADU"
+18014-20000-07132,keep,,1,0,yes,18014-20001-07132,The ADU was not removed
+25010-10000-00171,keep,,1,0,yes,25014-10001-00362,The ADU was not removed
+21016-20000-56633,out,"Built, then removed",0,0,yes,23016-20000-42450,Counted only while it is still an ADU
+25016-10000-28789,out,"Built, then removed",0,0,yes,26016-20000-17233,Counted only while it is still an ADU
+22014-20000-02946,out,"Built, then removed",0,0,yes,23014-20000-01088;23014-20001-01088,Counted only while it is still an ADU
+17016-20000-25105,out,"Built, then removed",0,0,yes,24014-20000-05425,Counted only while it is still an ADU
+17010-20000-02007,out,"Built, then removed",0,0,yes,24016-20000-10566,Counted only while it is still an ADU
+23010-20000-00625,out,"Built, then removed",0,0,yes,24016-20000-03420,Counted only while it is still an ADU
+18016-20000-02593,out,"Built, then removed",0,0,yes,24016-20000-28341,Counted only while it is still an ADU
+20014-20000-02116,out,"Built, then removed",0,0,yes,24016-20000-19243;24016-20001-19243;24016-20002-19243,Counted only while it is still an ADU
+18014-20000-04638,out,"Built, then removed",0,0,yes,24016-20000-11341,Counted only while it is still an ADU
+19016-20000-05911,out,"Built, then removed",0,0,yes,24016-20000-32958,Counted only while it is still an ADU
+22016-10000-19314,out,"Built, then removed",0,0,yes,25016-20000-04428,Counted only while it is still an ADU
+17010-20000-03703,out,"Built, then removed",0,0,yes,25016-20000-15007,Counted only while it is still an ADU
+24016-20000-20740,fewer units,,1,0,yes,25016-20000-16064,Counted only while it is still an ADU
+24016-20000-23348,out,"Built, then removed",0,0,yes,25016-20000-06809,Counted only while it is still an ADU
+22010-10000-01914,out,"Built, then removed",0,0,yes,24016-10000-17009,Counted only while it is still an ADU
+22014-20000-02639,out,"Built, then removed",0,0,yes,23016-20000-21832,Counted only while it is still an ADU
+19014-20000-02673,out,"Built, then removed",0,0,yes,25016-20000-05707,Counted only while it is still an ADU
+24016-20000-18410,out,"Built, then removed",0,0,yes,25016-20000-16749,Counted only while it is still an ADU
+22010-20000-05403,out,"Built, then removed",0,0,yes,24016-20000-22350,Counted only while it is still an ADU
+24014-10000-04760,out,"Built, then removed",0,0,yes,25016-10000-32042,Counted only while it is still an ADU
+23014-20000-01788,out,"Built, then removed",0,0,yes,25016-20000-05796,Counted only while it is still an ADU
+21014-10000-00556,out,"Built, then removed",0,0,yes,24016-20000-27741,Counted only while it is still an ADU
+18010-20000-06357,out,"Built, then removed",0,0,yes,24016-20000-09358,Counted only while it is still an ADU
+18010-20000-03262,out,"Built, then removed",0,0,yes,22014-20000-04398,Counted only while it is still an ADU
+22016-20000-20484,out,"Built, then removed",0,0,yes,25016-20000-17021,Counted only while it is still an ADU
+20010-10000-00887,out,"Built, then removed",0,0,yes,24010-10000-02843;24010-10001-02843,Counted only while it is still an ADU
+23010-20000-04875,out,"Built, then removed",0,0,yes,25016-20000-18243,Counted only while it is still an ADU
+18010-20000-05861,out,"Built, then removed",0,0,yes,22016-20000-27023,Counted only while it is still an ADU
+21016-20000-48077,out,"Built, then removed",0,0,yes,23016-20000-09177,Counted only while it is still an ADU
+19014-20000-04976,out,"Built, then removed",0,0,yes,24014-20000-04501;24014-20001-04501;24014-20002-04501,Counted only while it is still an ADU
+20010-20000-00772,out,"Built, then removed",0,0,yes,23016-20000-28021,Counted only while it is still an ADU
+21010-10000-04156,out,"Built, then removed",0,0,yes,24016-20000-34930,Counted only while it is still an ADU
+20016-30000-16765,out,"Built, then removed",0,0,yes,23016-10000-04605,Counted only while it is still an ADU
+22014-20000-03203,out,"Built, then removed",0,0,yes,25016-20000-17030,Counted only while it is still an ADU
+16010-10000-04478,out,"Built, then removed",0,0,yes,24016-10000-35872,Counted only while it is still an ADU
+19010-20000-04140,out,"Built, then removed",0,0,yes,24016-10000-34808,Counted only while it is still an ADU
+21010-20000-04125,out,"Built, then removed",0,0,yes,23016-20000-42318;23016-20001-42318,Counted only while it is still an ADU
+18016-20000-30156,out,"Built, then removed",0,0,yes,24016-20000-34577,Counted only while it is still an ADU
+22016-20000-18306,out,"Built, then removed",0,0,yes,24016-20000-15207,Counted only while it is still an ADU
+18016-20000-30291,out,"Built, then removed",0,0,yes,24016-20000-34461,Counted only while it is still an ADU
+19010-20000-02437,out,"Built, then removed",0,0,yes,22016-20000-28209,Counted only while it is still an ADU
+18010-20000-02316,out,"Built, then removed",0,0,yes,23014-20000-00454,Counted only while it is still an ADU
+17016-20000-37951,out,"Built, then removed",0,0,yes,25016-20000-32377,Counted only while it is still an ADU
+20010-20000-00058,out,"Built, then removed",0,0,yes,24016-20000-11244,Counted only while it is still an ADU
+20016-20000-20565,out,"Built, then removed",0,0,yes,21016-20000-55389,Counted only while it is still an ADU
+16010-20000-04484,out,"Built, then removed",0,0,yes,25016-20000-05125,Counted only while it is still an ADU
+20014-30000-03542,out,"Built, then removed",0,0,yes,23016-70000-25524,Counted only while it is still an ADU
+22010-20000-05005,out,"Built, then removed",0,0,yes,25016-20000-07947;25016-20001-07947,Counted only while it is still an ADU
+20010-20000-00987,out,"Built, then removed",0,0,yes,24016-20000-04042,Counted only while it is still an ADU
+21010-20000-01201,out,"Built, then removed",0,0,yes,24016-20000-10277;24016-20001-10277,Counted only while it is still an ADU
+17010-20000-01576,out,"Built, then removed",0,0,yes,25016-20000-05789,Counted only while it is still an ADU
+19014-10000-06894,out,"Built, then removed",0,0,yes,21016-10000-07553,Counted only while it is still an ADU
+18014-20000-05703,out,"Built, then removed",0,0,yes,24016-20000-00635,Counted only while it is still an ADU
+23014-20000-01688,out,"Built, then removed",0,0,yes,25016-20000-01081,Counted only while it is still an ADU
+20010-10000-04518,out,"Built, then removed",0,0,yes,24016-20000-03453,Counted only while it is still an ADU
+23014-20000-02566,out,"Built, then removed",0,0,yes,25016-20000-09672,Counted only while it is still an ADU
+17016-20000-15521,out,"Built, then removed",0,0,yes,24016-20000-01300,Counted only while it is still an ADU
+18016-10000-28543,out,"Built, then removed",0,0,yes,23016-10000-37263,Counted only while it is still an ADU
+15014-70000-01184,out,"Built, then removed",0,0,yes,23016-20000-43400;23016-20001-43400,Counted only while it is still an ADU
+14010-20000-03549,out,"Built, then removed",0,0,yes,24016-20000-14930,Counted only while it is still an ADU
+10010-20000-00346,out,"Built, then removed",0,0,yes,21016-20000-12324,Counted only while it is still an ADU
+13014-20000-02183,out,"Built, then removed",0,0,yes,25016-20000-14668,Counted only while it is still an ADU
+24014-20000-01031,keep,,1,0,yes,26016-20000-07712,Counted only while it is still an ADU
+19010-20000-02343,keep,,1,0,yes,23016-20000-12840,Counted only while it is still an ADU
+22010-20000-00097,keep,,1,0,yes,25016-20000-13683,Counted only while it is still an ADU
+17014-20000-02487,keep,,1,0,yes,22016-10000-31682,Counted only while it is still an ADU
+22010-20000-01723,keep,,1,0,yes,23014-20000-03569;23014-20001-03569;23014-20002-03569;23014-20003-03569;23014-20004-03569,Counted only while it is still an ADU
+22014-20000-00009,keep,,1,0,yes,24016-20000-05522;24016-20001-05522,Counted only while it is still an ADU
+17016-20000-20091,keep,,1,0,yes,24016-20000-19770;24016-20001-19770,Counted only while it is still an ADU
+18010-20000-06299,keep,,1,0,yes,24016-20000-18576,Counted only while it is still an ADU
+24016-20000-04663,keep,,1,0,yes,25016-20000-05483,Counted only while it is still an ADU
+17010-20000-02128,keep,,1,0,yes,25016-20000-13485;25016-20001-13485,Counted only while it is still an ADU
+17014-10000-01073,keep,,1,0,yes,25016-20000-03418,Counted only while it is still an ADU
+23014-20000-00731,keep,,1,0,yes,26016-20000-05871,Counted only while it is still an ADU
+18014-20000-05697,keep,,1,0,yes,23016-20000-33877,Counted only while it is still an ADU
+20014-20000-04654,keep,,1,0,yes,25016-10000-07305,Counted only while it is still an ADU
+17014-10000-04920,keep,,1,0,yes,25016-20000-21526,Counted only while it is still an ADU
+18016-20000-10512,keep,,1,0,yes,26016-20000-10053;26016-20001-10053,Counted only while it is still an ADU
+21010-20000-03205,keep,,1,0,yes,25016-20000-23398,Counted only while it is still an ADU
+22010-20000-02823,keep,,1,0,yes,26016-20000-16638,Counted only while it is still an ADU
+22016-20000-23936,keep,,1,0,yes,24016-20000-03133,Counted only while it is still an ADU
+21010-20000-01497,keep,,1,0,yes,26016-20000-09382,Counted only while it is still an ADU
+22014-20000-05046,keep,,1,0,yes,26016-20000-25466;26016-20001-25466,Counted only while it is still an ADU
+22014-20000-05423,keep,,1,0,yes,26014-20000-01424,Counted only while it is still an ADU
+18010-20000-02417,keep,,1,0,yes,25016-20000-13688,Counted only while it is still an ADU
+17014-20000-04225,keep,,1,0,yes,24016-20000-22976,Counted only while it is still an ADU
+23010-20000-02027,keep,,1,0,yes,25016-20000-34064,Counted only while it is still an ADU
+24014-20000-01348,keep,,1,0,yes,26016-20000-10246,Counted only while it is still an ADU
+17010-20000-02139,keep,,1,0,yes,26016-20000-23334,Counted only while it is still an ADU
+22014-10000-00441,keep,,1,0,yes,22016-10000-38617,Counted only while it is still an ADU
+18010-20000-03802,keep,,1,0,yes,26016-20000-06769,Counted only while it is still an ADU
+19014-10000-02331,keep,,1,0,yes,26014-20000-03118,Counted only while it is still an ADU
+18010-20000-01921,keep,,1,0,yes,24016-20000-30140,Counted only while it is still an ADU
+18016-20000-23336,keep,,1,0,yes,26010-20000-00412,Counted only while it is still an ADU
+18010-20000-01030,keep,,1,0,yes,26016-10000-08032,Counted only while it is still an ADU
+12014-20000-00501,keep,,1,0,yes,26016-20000-11424,Counted only while it is still an ADU
+17016-20000-03372,out,"Built, then removed",0,0,yes,23016-20000-20608,Counted only while it is still an ADU
+18016-30000-35318,out,"Built, then removed",0,0,yes,22016-10000-01622;22016-10001-01622,Counted only while it is still an ADU
+17016-20000-15588,out,"Built, then removed",0,0,yes,21014-20000-04456;21014-20001-04456,Counted only while it is still an ADU
+20016-10000-07274,keep,,1,0,yes,25016-10000-17497,Counted only while it is still an ADU
+21016-10000-18584,keep,,1,0,yes,23016-10000-13958,Counted only while it is still an ADU
+19014-20000-00644,out,"Built, then removed",0,0,yes,23019-10000-00935,Counted only while it is still an ADU
+20016-20000-02271,out,"Built, then removed",0,0,yes,24019-20000-02005,Counted only while it is still an ADU
+22010-10000-03608,out,"Built, then removed",0,0,yes,26019-20000-03158,Counted only while it is still an ADU
+21014-20000-04026,out,"Built, then removed",0,0,yes,25019-20000-04560,Counted only while it is still an ADU
+17014-10000-01386,out,"Built, then removed",0,0,yes,22019-30000-00635,Counted only while it is still an ADU
+16014-20000-00419,out,"Built, then removed",0,0,yes,20019-20000-02526,Counted only while it is still an ADU
+19016-20000-02708,out,"Built, then removed",0,0,yes,25019-20000-04379,Counted only while it is still an ADU
+18016-10000-04801,out,"Built, then removed",0,0,yes,21019-10000-00292,Counted only while it is still an ADU
+20016-10000-10298,out,"Built, then removed",0,0,yes,25019-30000-03106,Counted only while it is still an ADU
+17016-30000-29690,out,"Built, then removed",0,0,yes,23019-10000-01257,Counted only while it is still an ADU
+20016-10000-06756,out,"Built, then removed",0,0,yes,24019-20000-03734,Counted only while it is still an ADU
+22016-20000-26732,keep,,1,0,yes,26019-20000-00758,Counted only while it is still an ADU
+17016-20000-29646,out,Dropped from the plans,0,1,yes,17016-20001-29646,A later permit dropped the ADU and the project nets to 0 units
+18010-20000-04833,out,Dropped from the plans,0,1,yes,18010-20001-04833,A later permit dropped the ADU and the project nets to 0 units
+18014-20000-00457,out,Dropped from the plans,0,1,yes,18014-20003-00457,A later permit dropped the ADU and the project nets to 0 units
+18014-20000-01936,out,Dropped from the plans,0,1,yes,18014-20002-01936,A later permit dropped the ADU and the project nets to 0 units
+19010-10000-04196,out,Dropped from the plans,0,1,yes,19010-10001-04196,A later permit dropped the ADU and the project nets to 0 units
+19010-30000-00929,out,Dropped from the plans,0,1,yes,19010-30002-00929,A later permit dropped the ADU and the project nets to 0 units
+19014-20000-01297,out,Dropped from the plans,0,1,yes,19014-20001-01297,A later permit dropped the ADU and the project nets to 0 units
+19016-20000-14661,out,Dropped from the plans,0,1,yes,19016-20001-14661,A later permit dropped the ADU and the project nets to 0 units
+20010-10000-05086,out,Dropped from the plans,0,1,yes,20010-10002-05086,A later permit dropped the ADU and the project nets to 0 units
+20010-20000-00943,out,Dropped from the plans,0,1,yes,20010-20003-00943,A later permit dropped the ADU and the project nets to 0 units
+20010-20000-01158,out,Dropped from the plans,0,1,yes,20010-20002-01158,A later permit dropped the ADU and the project nets to 0 units
+20010-20000-01611,out,Dropped from the plans,0,1,yes,20010-20001-01611,A later permit dropped the ADU and the project nets to 0 units
+20010-20000-03132,out,Dropped from the plans,0,1,yes,20010-20003-03132,A later permit dropped the ADU and the project nets to 0 units
+20014-10000-00915,out,Dropped from the plans,0,1,yes,20014-10001-00915,A later permit dropped the ADU and the project nets to 0 units
+20014-10000-03703,out,Dropped from the plans,0,1,yes,20014-10003-03703,A later permit dropped the ADU and the project nets to 0 units
+20014-20000-01968,out,Dropped from the plans,0,1,yes,20014-20003-01968;20014-20005-01968,A later permit dropped the ADU and the project nets to 0 units
+20016-10000-07764,out,Dropped from the plans,0,1,yes,20016-10001-07764,A later permit dropped the ADU and the project nets to 0 units
+20016-10000-11433,out,Dropped from the plans,0,1,yes,20016-10001-11433,A later permit dropped the ADU and the project nets to 0 units
+20016-20000-03550,out,Dropped from the plans,0,1,yes,20016-20001-03550,A later permit dropped the ADU and the project nets to 0 units
+21010-20000-02160,out,Dropped from the plans,0,1,yes,21010-20002-02160,A later permit dropped the ADU and the project nets to 0 units
+21010-20000-06450,out,Dropped from the plans,0,1,yes,21010-20002-06450,A later permit dropped the ADU and the project nets to 0 units
+21010-20000-06920,out,Dropped from the plans,0,1,yes,21010-20001-06920,A later permit dropped the ADU and the project nets to 0 units
+21010-30000-00935,out,Dropped from the plans,0,1,yes,21010-30001-00935,A later permit dropped the ADU and the project nets to 0 units
+21014-20000-02770,out,Dropped from the plans,0,1,yes,21014-20004-02770,A later permit dropped the ADU and the project nets to 0 units
+21016-10000-09069,out,Dropped from the plans,0,1,yes,21016-10001-09069,A later permit dropped the ADU and the project nets to 0 units
+22010-20000-04118,out,Dropped from the plans,0,1,yes,22010-20001-04118,A later permit dropped the ADU and the project nets to 0 units
+22010-20000-05925,out,Dropped from the plans,0,1,yes,22010-20002-05925,A later permit dropped the ADU and the project nets to 0 units
+22014-10000-01171,out,Dropped from the plans,0,1,yes,22014-10002-01171,A later permit dropped the ADU and the project nets to 0 units
+22014-10000-04625,out,Dropped from the plans,0,1,yes,22014-10001-04625,A later permit dropped the ADU and the project nets to 0 units
+22014-20000-05773,out,Dropped from the plans,0,1,yes,22014-20001-05773,A later permit dropped the ADU and the project nets to 0 units
+22016-10000-13470,out,Dropped from the plans,0,1,yes,22016-10002-13470,A later permit dropped the ADU and the project nets to 0 units
+22016-20000-20555,out,Dropped from the plans,0,1,yes,22016-20001-20555,A later permit dropped the ADU and the project nets to 0 units
+22016-20000-20917,out,Dropped from the plans,0,1,yes,22016-20001-20917,A later permit dropped the ADU and the project nets to 0 units
+22016-20000-32509,out,Dropped from the plans,0,1,yes,22016-20001-32509,A later permit dropped the ADU and the project nets to 0 units
+22016-20000-33705,out,Dropped from the plans,0,1,yes,22016-20001-33705,A later permit dropped the ADU and the project nets to 0 units
+22016-20000-34926,out,Dropped from the plans,0,1,yes,22016-20001-34926,A later permit dropped the ADU and the project nets to 0 units
+23010-20000-00813,out,Dropped from the plans,0,1,yes,23010-20003-00813,A later permit dropped the ADU and the project nets to 0 units
+23010-20000-03989,out,Dropped from the plans,0,1,yes,23010-20002-03989,A later permit dropped the ADU and the project nets to 0 units
+23016-10000-05784,out,Dropped from the plans,0,1,yes,23016-10001-05784,A later permit dropped the ADU and the project nets to 0 units
+23016-20000-01252,out,Dropped from the plans,0,1,yes,23016-20001-01252,A later permit dropped the ADU and the project nets to 0 units
+23016-20000-13542,out,Dropped from the plans,0,1,yes,23016-20001-13542,A later permit dropped the ADU and the project nets to 0 units
+24010-20000-04222,out,Dropped from the plans,0,2,yes,24010-20001-04222,A later permit dropped the ADU and the project nets to 0 units
+24014-10000-04945,out,Dropped from the plans,0,1,yes,24014-10001-04945,A later permit dropped the ADU and the project nets to 0 units
+24014-20000-04226,out,Dropped from the plans,0,1,yes,24014-20001-04226,A later permit dropped the ADU and the project nets to 0 units
+24014-20000-04487,out,Dropped from the plans,0,1,yes,24014-20001-04487,A later permit dropped the ADU and the project nets to 0 units
+24016-10000-32682,out,Dropped from the plans,0,1,yes,24016-10004-32682,A later permit dropped the ADU and the project nets to 0 units
+24016-20000-15256,out,Dropped from the plans,0,1,yes,24016-20001-15256,A later permit dropped the ADU and the project nets to 0 units
+25010-10000-02818,out,Dropped from the plans,0,1,yes,25010-10001-02818,A later permit dropped the ADU and the project nets to 0 units
+25010-20000-00476,out,Dropped from the plans,0,1,yes,25010-20001-00476,A later permit dropped the ADU and the project nets to 0 units
+25010-20000-02977,out,Dropped from the plans,0,1,yes,25010-20001-02977,A later permit dropped the ADU and the project nets to 0 units
+25010-20000-03354,out,Dropped from the plans,0,1,yes,25010-20001-03354,A later permit dropped the ADU and the project nets to 0 units
+25014-20000-01325,out,Dropped from the plans,0,1,yes,25014-20002-01325,A later permit dropped the ADU and the project nets to 0 units
+25016-10000-20210,out,Dropped from the plans,0,1,yes,25016-10001-20210,A later permit dropped the ADU and the project nets to 0 units
+25016-20000-36800,out,Dropped from the plans,0,1,yes,25016-20002-36800,A later permit dropped the ADU and the project nets to 0 units
+26016-20000-19095,out,Dropped from the plans,0,1,yes,26016-20001-19095,A later permit dropped the ADU and the project nets to 0 units
+19016-20000-22462,out,Dropped from the plans,0,1,yes,19016-20001-22462,A later permit dropped the ADU; the project was already Not live
+22010-10000-04847,out,Dropped from the plans,0,1,no,22010-10001-04847,A later permit dropped the ADU; the project was already Not live
+22010-20000-04982,out,Dropped from the plans,0,1,no,22010-20001-04982,A later permit dropped the ADU; the project was already Not live
+25014-10000-02640,out,Dropped from the plans,0,1,no,25014-10001-02640,A later permit dropped the ADU; the project was already Not live
+25014-10000-03070,out,Dropped from the plans,0,1,no,25014-10001-03070,A later permit dropped the ADU; the project was already Not live
+25014-40000-05534,out,Dropped from the plans,0,1,no,25014-40001-05534,A later permit dropped the ADU; the project was already Not live
+26010-20000-03837,out,Dropped from the plans,0,1,no,26010-20001-03837,A later permit dropped the ADU; the project was already Not live
+26014-20000-03790,out,Dropped from the plans,0,1,no,26014-20001-03790,A later permit dropped the ADU; the project was already Not live
+26014-30000-03592,out,Dropped from the plans,0,1,no,26014-30001-03592,A later permit dropped the ADU; the project was already Not live

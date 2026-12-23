@@ -3,8 +3,8 @@
 # =============================================================================
 # CPA SUBSECTION (child of adu_permit_pipeline.Rmd). Called once per CPA with
 # this_cpa set. Outputs, in order: tract outline map, land use summary, eligible
-# lots map; ADU units by status, ADUs by property type, two cumulative charts,
-# ADU projects map; community profile, four tract maps, the layered tract map;
+# lots map; ADU units by status, ADU types, the cumulative chart,
+# not live applications (text, chart, three tables); community profile, four tract maps, the layered tract map;
 # working-class demographics and ADU tables.
 # =============================================================================
 cc <- this_cpa
@@ -18,7 +18,7 @@ as_cc <- adu_tbl %>% filter(cpa == cc)
 a_cc  <- adu_focus %>% filter(cpa == cc)
 p_cc  <- prop_sf %>% filter(cpa == cc)
 older_cc <- sum(p_cc$older_adu, na.rm = TRUE)
-as_sf_cc <- adu_tbl_sf %>% filter(cpa == cc)
+left_cc <- by_type %>% filter(cpa == cc) %>% group_by(pt) %>% summarise(units = sum(units)) %>% tidyr::complete(pt, fill = list(units = 0))      # what the single-family scope sets aside
 tag_cc <- a_cc %>% count(source_tag, wt = units, .drop = FALSE)
 id <- gsub("[^a-z]", "", tolower(cc))
 ```
@@ -26,7 +26,7 @@ id <- gsub("[^a-z]", "", tolower(cc))
 ## `r cc`
 
 ```{r, results='asis'}
-cat(sprintf("%s has %s parcels, %s single-family lots and %s eligible lots in tier B (4,500 sq ft or more). Counting %s, the CPA has %s ADUs with %s ADU units; %s are completed. Its %d census tracts hold %s residents.\n\n",
+cat(sprintf("%s has %s parcels, %s of them single-family lots and %s of those eligible in tier B (4,500 sq ft or more). Counting %s on single-family lots, the CPA has %s ADUs with %s ADU units; %s are completed. Its %d census tracts hold %s residents.\n\n",
             cc, fmt(ls_cc$r1), fmt(ls_cc$r2), fmt(ls_cc$eB), window_label, fmt(as_cc$projects), fmt(as_cc$units),
             pct(as_cc$completed / as_cc$units), nrow(xw_cc),
             fmt(acs_cpa$estimate[acs_cpa$cpa == cc & acs_cpa$measure == "Total population"])))
@@ -64,33 +64,18 @@ r <- ls_cc
 l2 <- tribble(~Label, ~n, ~base,
   "Total parcels", r$r1, r$r1,
   "Single-family lots", r$r2, r$r1,
-  "Multi-family lots", r$r_mf, r$r1,
-  "2–4 units", r$r6a, r$r1,
-  "5+ units", r$r6b, r$r1,
-  "Single-family (4,000 sq ft +)", r$sfA, r$r1,
-  "Multi-family (4,000 sq ft +)", r$mfA, r$r1,
-  "Single Family and Multi-Family ADU Eligible Properties (Tier A)", r$eA, r$r1,
-  "Single-family (4,500 sq ft +)", r$sfB, r$r1,
-  "Multi-family (4,500 sq ft +)", r$mfB, r$r1,
-  "Single Family and Multi-Family ADU Eligible Properties (Tier B)", r$eB, r$r1,
-  "Single-family (4,500 sq ft +)", r$sfC, r$r1,
-  "Multi-family (4,500 sq ft +)", r$mfC, r$r1,
-  "Single Family and Multi-Family ADU Eligible Properties (Tier C)", r$eC, r$r1,
+  "Tier A: single-family lots of 4,000 sq ft or more", r$eA, r$r2,
+  "Tier B: single-family lots of 4,500 sq ft or more", r$eB, r$r2,
+  "Tier C: tier B less hillside-fire lots, except in exempt CPAs", r$eC, r$r2,
   "Lots removed by the hillside-fire screen (tier B less tier C)", r$rmC, r$eB,
-  "Single-family (4,000 sq ft +)", r$sfD, r$r1,
-  "Multi-family (4,000 sq ft +)", r$mfD, r$r1,
-  "Single Family and Multi-Family ADU Eligible Properties (Tier D)", r$eD, r$r1,
+  "Tier D: tier A less hillside-fire lots everywhere", r$eD, r$r2,
   "Lots removed by the hillside-fire screen (tier A less tier D)", r$rmD, r$eA)
-qa_add(7, paste0("Land use summary: multi-family lots = 2–4 units + 5+ units, ", cc), fmt(r$r_mf), fmt(r$r6a + r$r6b),
-       r$r_mf == r$r6a + r$r6b, stop_if_fail = TRUE)
-n_mf_small <- sum(p_cc$is_mf & p_cc$lot_sqft < 4500)
-qa_add(7, paste0("Land use summary: multi-family lots = eligible (4,500 sq ft +) + under 4,500 sq ft, ", cc), fmt(r$r_mf), fmt(r$mfB + n_mf_small),
-       r$r_mf == r$mfB + n_mf_small && r$mfB <= r$r_mf, stop_if_fail = TRUE)
-qa_add(7, paste0("Land use summary: tier totals equal single-family + multi-family rows (tiers A to D), ", cc), "equal", "checked",
-       r$eA == r$sfA + r$mfA && r$eB == r$sfB + r$mfB && r$eC == r$sfC + r$mfC && r$eD == r$sfD + r$mfD, stop_if_fail = TRUE)
+n_small <- sum(p_cc$is_sf & p_cc$lot_sqft < 4500)
+qa_add(7, paste0("Land use summary: single-family lots = eligible (4,500 sq ft +) + under 4,500 sq ft, ", cc), fmt(r$r2), fmt(r$eB + n_small),
+       r$r2 == r$eB + n_small, stop_if_fail = TRUE)
 qa_add(7, paste0("Land use summary: A >= B >= C and A >= D, ", cc), "holds", paste(fmt(c(r$eA, r$eB, r$eC, r$eD)), collapse = " / "),
        r$eA >= r$eB && r$eB >= r$eC && r$eA >= r$eD, stop_if_fail = TRUE)
-n_flag <- sum(p_cc$hillside_fire); n_flag_elig <- sum(p_cc$hillside_fire & (p_cc$sfB | p_cc$mfB))
+n_flag <- sum(p_cc$hillside_fire); n_flag_elig <- sum(p_cc$hillside_fire & p_cc$eligB)
 qa_add(7, paste0("Land use summary: lots tier C removes equal the tier B lots flagged hillside-fire, ", cc), fmt(n_flag_elig), fmt(r$rmC),
        r$rmC == n_flag_elig, stop_if_fail = TRUE)
 qa_add(7, paste0("Land use summary: lots tier D removes equal the tier A lots in both layers, ", cc), fmt(sum(p_cc$eligA & p_cc$hf_all)), fmt(r$rmD),
@@ -99,53 +84,46 @@ qa_add(7, paste0("Land use summary: lots tier C removes, expected zero outside W
        if (cc %in% c("West Adams - Baldwin Hills - Leimert", "Arleta - Pacoima")) "> 0" else "0", fmt(r$rmC),
        if (cc %in% c("West Adams - Baldwin Hills - Leimert", "Arleta - Pacoima")) r$rmC > 0 else r$rmC == 0,
        reason = if (n_flag > 0 && n_flag_elig == 0) sprintf(
-         "All %d parcels flagged hillside-fire here are commercial, vacant or other parcels, or lots under 4,500 sq ft, which are not eligible lots in tier B, so tier C removes none.",
+         "None of the %d parcels flagged hillside-fire here is a single-family lot of 4,500 sq ft or more, so tier C removes none.",
          n_flag) else NA_character_)
 l2 %>% transmute(Label, Parcels = fmt(n), Share = pct(n / base)) %>%
   kable(format = "html", caption = paste0("Land use summary, ", cc, " (parcels)"),
         col.names = c("", "Parcels", "Share"), align = c("l", "r", "r")) %>%
   kable_styling(bootstrap_options = c("striped", "condensed"), full_width = FALSE) %>%
-  add_indent(4:5, level_of_indent = 2) %>%
-  pack_rows("Tier A: 4,000 sq ft floor, no screen", 6, 8) %>%
-  pack_rows("Tier B: 4,500 sq ft floor, no screen", 9, 11) %>%
-  pack_rows("Tier C: 4,500 sq ft floor, hillside-fire lots removed except in exempt CPAs", 12, 15) %>%
-  pack_rows("Tier D: 4,000 sq ft floor, hillside-fire lots removed everywhere", 16, 19) %>%
-  row_spec(c(8, 11, 14, 18), bold = TRUE) %>%
-  footnote(general = paste("Four tiers, each counting single-family and multi-family lots; the eligible-properties row is the sum of the two rows above it. Tier A: lots of 4,000 sq ft or more. Tier B: lots of 4,500 sq ft or more (tier A in earlier versions of this report). Tier C: tier B less lots flagged hillside-fire (tier B in earlier versions). Tier D: tier A less every lot in both layers, with no exemption. Shares are of total parcels, except the two \"Lots removed\" rows, which are shares of the tier they are taken from.",
+  row_spec(c(2, 4), bold = TRUE) %>%
+  footnote(general = paste("Four tiers, each counting single-family lots. Tier A: lots of 4,000 sq ft or more. Tier B: lots of 4,500 sq ft or more. Tier C: tier B less lots flagged hillside-fire. Tier D: tier A less every lot in both layers, with no exemption. Single-family lots are a share of all parcels, tiers are a share of single-family lots, and the two \"Lots removed\" rows are shares of the tier they are taken from. Tier B is in bold because the rest of this section uses it.",
                            "\"Eligible\" is an internal definition used in this report. The ordinance sets no minimum lot size; the lot floors mark lots with enough available buildable space to physically fit an ADU. The 4,500 sq ft floor is the one used so far; the 4,000 sq ft floor was added at the team's request and has no cited source yet.",
                            "Tiers C and D remove lots whose interior point lies in both the Very High Fire Hazard Severity Zone (City of LA GeoHub, data updated August 27, 2020) and the hillside layer. Tier C leaves them in the Northeast LA and Silver Lake - Echo Park - Elysian Valley CPAs, which the ordinance exempts (LAMC 12.22 A.33(c)(4)); tier D removes them everywhere. A flagged lot can still add an ADU with an automatic fire sprinkler system, one off-street parking space and frontage on a street with 20 feet or more of improved roadway; it is not barred, so tiers C and D are a stricter screen, not a legal limit. Tier D is larger than tier C wherever no lot is flagged, because its floor is lower.",
-                           "County parcels (August 2, 2025) assigned by interior point; land use from the 2026 Assessor roll. Multi-family lots: 2–4 units and 5+ units by Assessor use code."),
+                           "County parcels (August 2, 2025) assigned by interior point; land use from the 2026 Assessor roll."),
            general_title = "Note: ", footnote_as_chunk = TRUE, threeparttable = TRUE)
 ```
 
 ```{r}
 # ---- Eligible lots map: where the eligible lots are -----------------------------------------
-lots <- p_cc %>% filter(eligA) %>% select(AIN, is_sf, is_mf, hillside_fire, hf_all, big45, ct20) %>%
+lots <- p_cc %>% filter(eligA) %>% select(AIN, hillside_fire, hf_all, big45, ct20) %>%
   st_simplify(preserveTopology = TRUE, dTolerance = 5)   # simplified before embedding
 n_vert <- sum(vapply(st_geometry(lots), function(gm) nrow(st_coordinates(gm)), 1L))
 est_mb <- (n_vert * 20 + nrow(lots) * 40) / 1e6   # 5-decimal coordinates: about 20 bytes a vertex in the page
 use_points <- est_mb > 8          # size budget: points if the polygons would exceed ~8 MB
 if (use_points) lots <- st_point_on_surface(lots)
 lots_ll <- to_ll(lots, digits = 5)
-# Each lot is drawn once, in one of five groups per property type; the control restyles
+# Each lot is drawn once, in one of five groups; the control restyles
 # the groups for the tier chosen (filled, grey outline = removed by the screen, or hidden).
 lot_kind <- with(lots_ll, case_when(big45 & !hf_all ~ "big_keep", big45 & !hillside_fire ~ "big_fx", big45 ~ "big_fl",
                                     !hf_all ~ "sm_keep", TRUE ~ "sm_fl"))
-lot_grp <- paste0(ifelse(lots_ll$is_sf, "sf_", "mf_"), lot_kind)
 tier_state <- list(A = c(big_keep = 1, big_fx = 1, big_fl = 1, sm_keep = 1, sm_fl = 1),      # 1 filled, 2 grey outline, 0 hidden
                    B = c(big_keep = 1, big_fx = 1, big_fl = 1, sm_keep = 0, sm_fl = 0),
                    C = c(big_keep = 1, big_fx = 1, big_fl = 2, sm_keep = 0, sm_fl = 0),
                    D = c(big_keep = 1, big_fx = 2, big_fl = 2, sm_keep = 1, sm_fl = 2))
-col_sf <- "#3A6EA5"; col_mf <- "#8E5BB5"; col_rm <- "#7F7F7F"
+col_sf <- "#3A6EA5"; col_rm <- "#7F7F7F"
 tcount <- st_drop_geometry(p_cc) %>% group_by(ct20) %>%
-  summarise(total = n(), sf_A = sum(sfA), sf_B = sum(sfB), sf_C = sum(sfC), sf_D = sum(sfD),
-            all_A = sum(eligA), all_B = sum(eligB), all_C = sum(eligC), all_D = sum(eligD), .groups = "drop")
-view_names <- c("sf_A", "sf_B", "sf_C", "sf_D", "all_A", "all_B", "all_C", "all_D")
-tr_l3 <- tr_clip %>% left_join(tcount, by = c("CT20" = "ct20")) %>% mutate(across(c(total, all_of(view_names)), ~ coalesce(.x, 0L)))
+  summarise(total = n(), sf = sum(is_sf), A = sum(eligA), B = sum(eligB), C = sum(eligC), D = sum(eligD), .groups = "drop")
+view_names <- c("A", "B", "C", "D")
+tr_l3 <- tr_clip %>% left_join(tcount, by = c("CT20" = "ct20")) %>% mutate(across(c(total, sf, all_of(view_names)), ~ coalesce(.x, 0L)))
 tr_l3_ll <- to_ll(tr_l3); tr_pts_ll <- to_ll(st_point_on_surface(tr_l3))
-pal_tr <- colorNumeric("Greens", domain = c(0, max(tr_l3$all_A, 1)))
-grp_n <- table(factor(lot_grp, levels = as.vector(outer(c("sf_", "mf_"), names(tier_state$A), paste0))))
-tier_from_groups <- sapply(names(tier_state), function(tt) sum(grp_n[as.vector(outer(c("sf_", "mf_"), names(tier_state[[tt]])[tier_state[[tt]] == 1], paste0))]))
+pal_tr <- colorNumeric("Greens", domain = c(0, max(tr_l3$A, 1)))
+grp_n <- table(factor(lot_kind, levels = names(tier_state$A)))
+tier_from_groups <- sapply(names(tier_state), function(tt) sum(grp_n[names(tier_state[[tt]])[tier_state[[tt]] == 1]]))
 qa_add(7, paste0("Eligible lots map: lots filled under each tier equal the land use summary (A / B / C / D), ", cc),
        paste(fmt(c(r$eA, r$eB, r$eC, r$eD)), collapse = " / "), paste(fmt(tier_from_groups), collapse = " / "),
        all(tier_from_groups == c(r$eA, r$eB, r$eC, r$eD)), stop_if_fail = TRUE)
@@ -157,24 +135,22 @@ add_lots <- function(m, sel, grp) {
   else addPolygons(m, data = d, weight = 0.3, color = col_sf, opacity = 0.9, fill = TRUE, fillColor = col_sf, fillOpacity = 0.55,
                    group = grp, options = pathOptions(interactive = FALSE))
 }
-lab_el <- sprintf(paste0("<b>Tract %s</b><br>Total parcels: %s<br>Eligible lots, single-family and multi-family: A %s &middot; B %s &middot; C %s &middot; D %s<br>",
-                         "Eligible lots, single-family only: A %s &middot; B %s &middot; C %s &middot; D %s"),
-                  tr_l3_ll$LABEL, fmt(tr_l3_ll$total), fmt(tr_l3_ll$all_A), fmt(tr_l3_ll$all_B), fmt(tr_l3_ll$all_C), fmt(tr_l3_ll$all_D),
-                  fmt(tr_l3_ll$sf_A), fmt(tr_l3_ll$sf_B), fmt(tr_l3_ll$sf_C), fmt(tr_l3_ll$sf_D))
+lab_el <- sprintf("<b>Tract %s</b><br>Total parcels: %s<br>Single-family lots: %s<br>Eligible lots by tier: A %s, B %s, C %s, D %s",
+                  tr_l3_ll$LABEL, fmt(tr_l3_ll$total), fmt(tr_l3_ll$sf), fmt(tr_l3_ll$A), fmt(tr_l3_ll$B), fmt(tr_l3_ll$C), fmt(tr_l3_ll$D))
 m <- leaflet_base(bm_key = cpa_key(cc)) %>% fit_to(bd) %>%
   addPolygons(data = to_ll(bd), fill = FALSE, color = "black", weight = 2.5,
               options = pathOptions(interactive = FALSE)) %>%   # outline only: hover reaches the layer below
-  addPolygons(data = tr_l3_ll, layerId = paste0("el_", tr_l3_ll$CT20), fillColor = pal_tr(tr_l3_ll$sf_B), fillOpacity = 0.35,
+  addPolygons(data = tr_l3_ll, layerId = paste0("el_", tr_l3_ll$CT20), fillColor = pal_tr(tr_l3_ll$B), fillOpacity = 0.35,
               color = "#444444", weight = 0.8, label = lapply(lab_el, HTML)) %>%
-  addLabelOnlyMarkers(data = tr_pts_ll, label = fmt(tr_pts_ll$sf_B), group = "el_lab",
+  addLabelOnlyMarkers(data = tr_pts_ll, label = fmt(tr_pts_ll$B), group = "el_lab",
                       labelOptions = labelOptions(noHide = TRUE, textOnly = TRUE, direction = "center", style = label_style))
-for (g in names(grp_n)[grp_n > 0]) m <- add_lots(m, lot_grp == g, g)
+for (g in names(grp_n)[grp_n > 0]) m <- add_lots(m, lot_kind == g, g)
 el_data <- list(states = lapply(tier_state, as.list), groups = names(grp_n)[grp_n > 0], points = use_points,
-                ids = paste0("el_", tr_l3_ll$CT20), col_sf = col_sf, col_mf = col_mf, col_rm = col_rm,
+                ids = paste0("el_", tr_l3_ll$CT20), col_sf = col_sf, col_rm = col_rm,
                 tr = setNames(lapply(view_names, function(v) list(val = fmt(tr_l3_ll[[v]]), col = pal_tr(tr_l3_ll[[v]]))), view_names))
 m <- m %>%
-  addLegend("bottomright", colors = c(col_sf, col_mf, col_rm),
-            labels = c("Eligible single-family lot", "Eligible multi-family lot", "Removed by the hillside-fire screen (outline)"), opacity = 0.8) %>%
+  addLegend("bottomright", colors = c(col_sf, col_rm),
+            labels = c("Eligible single-family lot", "Removed by the hillside-fire screen (outline)"), opacity = 0.8) %>%
   onRender("
     function(el, x, data) {
       var map = this, nm = el.id, labs = [];
@@ -185,10 +161,7 @@ m <- m %>%
       ctrl.onAdd = function() {
         var div = L.DomUtil.create('div', 'leaflet-bar');
         div.style.background = 'white'; div.style.padding = '6px 8px'; div.style.fontSize = '12px';
-        div.innerHTML = '<b>Property type</b><br>' +
-          '<label><input type=\"radio\" name=\"' + nm + '_pt\" value=\"sf\" checked> Single-family</label><br>' +
-          '<label><input type=\"radio\" name=\"' + nm + '_pt\" value=\"all\"> All eligible</label><br>' +
-          '<b>Tier</b><br>' +
+        div.innerHTML = '<b>Tier</b><br>' +
           '<label><input type=\"radio\" name=\"' + nm + '_sc\" value=\"A\"> A: 4,000 sq ft +</label><br>' +
           '<label><input type=\"radio\" name=\"' + nm + '_sc\" value=\"B\" checked> B: 4,500 sq ft +</label><br>' +
           '<label><input type=\"radio\" name=\"' + nm + '_sc\" value=\"C\"> C: B less hillside-fire lots</label><br>' +
@@ -198,13 +171,12 @@ m <- m %>%
       };
       ctrl.addTo(map);
       function update() {
-        var pt = el.querySelector('input[name=\"' + nm + '_pt\"]:checked').value;
         var sc = el.querySelector('input[name=\"' + nm + '_sc\"]:checked').value;
         arr(data.groups).forEach(function(g) {
           var lg = map.layerManager.getLayerGroup(g, false); if (!lg) return;
-          var isSf = g.indexOf('sf_') === 0, st = +data.states[sc][g.substring(3)];
-          if (st === 0 || (pt === 'sf' && !isSf)) { map.removeLayer(lg); return; }
-          var col = isSf ? data.col_sf : data.col_mf, sty;
+          var st = +data.states[sc][g];
+          if (st === 0) { map.removeLayer(lg); return; }
+          var col = data.col_sf, sty;
           if (data.points) sty = st === 2 ? {stroke: true, color: data.col_rm, weight: 1, fill: false}
                                           : {stroke: false, fill: true, fillColor: col, fillOpacity: 0.7};
           else sty = st === 2 ? {weight: 0.8, color: data.col_rm, opacity: 0.9, fill: false}
@@ -212,7 +184,7 @@ m <- m %>%
           lg.eachLayer(function(l) { l.setStyle(sty); });
           if (!map.hasLayer(lg)) map.addLayer(lg);
         });
-        var v = data.tr[pt + '_' + sc], vals = arr(v.val), cols = arr(v.col), ids = arr(data.ids);
+        var v = data.tr[sc], vals = arr(v.val), cols = arr(v.col), ids = arr(data.ids);
         ids.forEach(function(id, i) { var l = map.layerManager.getLayer('shape', id); if (l) l.setStyle({fillColor: cols[i]}); });
         labs.forEach(function(l, i) { l.setTooltipContent(String(vals[i])); });
       }
@@ -222,7 +194,7 @@ m <- m %>%
 qa_add(7, paste0("Eligible lots map has lots, ", cc), ">0", fmt(nrow(lots)), nrow(lots) > 0, stop_if_fail = TRUE)
 tagList(tags$p(tags$b(paste0("Eligible lots, ", cc))), m,
         tags$p(style = "font-size: 12px;",
-               paste0("Use the controls to switch property type and tier; the map opens on tier B, the 4,500 sq ft floor used in the rest of this section. Under tiers C and D, lots the hillside-fire screen removes are grey outlines; lots of 4,000 to 4,499 sq ft appear under tiers A and D only. Tracts (clipped to the CPA) are shaded by eligible lots in the current view, with the count printed; hover over a tract for every tier at once. Lots drawn as ",
+               paste0("Use the control to switch tier; the map opens on tier B, the 4,500 sq ft floor used in the rest of this section. Under tiers C and D, lots the hillside-fire screen removes are grey outlines; lots of 4,000 to 4,499 sq ft appear under tiers A and D only. Tracts (clipped to the CPA) are shaded by eligible lots in the current view, with the count printed; hover over a tract for every tier at once. Lots drawn as ",
                       if (use_points) "points (size budget)" else "simplified parcel outlines", ". ", basemap_credit, ".")))
 ```
 
@@ -231,80 +203,45 @@ tagList(tags$p(tags$b(paste0("Eligible lots, ", cc))), m,
 ```{r}
 # ---- ADU units by status ---------------------------------------------------
 s <- as_cc
-qa_add(7, paste0("ADU units by status: completed + in progress + stalled = total units, ", cc), fmt(s$units),
-       fmt(s$completed + s$in_progress + s$stalled), s$completed + s$in_progress + s$stalled == s$units, stop_if_fail = TRUE)
+qa_add(7, paste0("ADU units by status: completed + in progress = total units, ", cc), fmt(s$units),
+       fmt(s$completed + s$in_progress), s$completed + s$in_progress == s$units, stop_if_fail = TRUE)
 qa_add(7, paste0("ADU units by status: the CPA has ADU units, ", cc), ">0", fmt(s$units), s$units > 0, stop_if_fail = TRUE)
-status_tbl <- function(s, what) {
-  v <- c(s$units, s$completed, s$in_progress, s$stalled, s$outside_A, s$outside_B, s$outside_C, s$outside_D)
-  tibble(Row = c(paste0("Total ADU units, ", window_label), "Completed", "In progress", "Stalled",
+status_tbl <- function(s, n) {      # n: not live applications, one row under the counts
+  v <- c(s$units, s$completed, s$in_progress, s$outside_A, s$outside_B, s$outside_C, s$outside_D)
+  tibble(Row = c(paste0("Total ADU units, ", window_label), "Completed", "In progress",
                  "Outside tier A: units on lots under 4,000 sq ft",
                  "Outside tier B: units on lots under 4,500 sq ft",
                  "Outside tier C: units on lots under 4,500 sq ft, or on any lot flagged hillside-fire",
                  "Outside tier D: units on lots under 4,000 sq ft, or on any lot in both the hillside and fire layers"),
          `ADU units` = fmt(v), `Share of total` = pct(v / s$units)) %>%
-    tbl(caption = paste0("ADU units by status, ", cc, ", ", what, " (ADU units)"),
-        note = paste0(fmt(s$projects), " ADUs, all tags counted together. Projects are placed by their parcel's location. Status: completed = CofO, final inspection or CofC anywhere in the permit chain; stalled = no change in permit status since ",
-                      format(stall_cutoff, "%B %e, %Y") %>% str_squish(), " (three years or more); in progress = all other active projects. The four \"outside\" rows count units on single-family or multi-family lots a tier leaves out; they are already counted in the total and status rows."))
+    add_row(Row = "Beside the count: units asked for by not live applications", `ADU units` = fmt(sum(n$units)), `Share of total` = "not counted") %>%
+    tbl(caption = paste0("ADU units by status, single-family lots, ", cc, " (ADU units)"),
+        note = paste0(fmt(s$projects), " ADUs on ", fmt(s$properties), " properties, all tags counted together. Projects are placed by their parcel's location. Status: completed = CofO, final inspection or CofC anywhere in the permit chain; in progress = issued and not completed. The four \"outside\" rows count units on lots a tier leaves out; they are already counted in the total and status rows. The last row is not part of any total: ", fmt(nrow(n)), " ADU applications filed since 2017 have no live permit (see Not live applications below)."))
 }
-qa_add(7, paste0("ADU units by status: single-family version adds up and does not exceed the all-property version, ", cc), "holds", "checked",
-       as_sf_cc$completed + as_sf_cc$in_progress + as_sf_cc$stalled == as_sf_cc$units && as_sf_cc$units <= s$units &&
-         as_sf_cc$units == sum(a_cc$units[a_cc$property_type == "Single-family"]), stop_if_fail = TRUE)
-sf_switch(status_tbl(s, "all properties"), status_tbl(as_sf_cc, "single-family properties only"))
+status_tbl(s, filter(nl_focus, cpa == cc))
 ```
 
-The counts above include every ADU tag: `r fmt(tag_cc$n[1])` units on LADBS permitted ADUs (2017 to present), `r fmt(tag_cc$n[2])` on older permitted ADUs (2010 to 2016) and `r fmt(tag_cc$n[3])` grandfathered ADUs from the Assessor roll, which count as completed. See the table of ADUs by tag under [ADU identification](#adu-identification).
+The counts above include every ADU tag: `r fmt(tag_cc$n[1])` units on LADBS permitted ADUs (2017 to present), `r fmt(tag_cc$n[2])` on older permitted ADUs (2010 to 2016) and `r fmt(tag_cc$n[3])` grandfathered ADUs from the Assessor roll, which count as completed. See the table of ADUs by tag under [ADU identification](#adu-identification). They leave out `r fmt(left_cc$units[2])` units on multi-family lots and `r fmt(left_cc$units[3])` on other or unplaced parcels, which are not part of this report's results.
 
 ```{r}
-# ---- Properties with ADUs, then unit status by property type --------------
-other_props <- s$properties - s$prop_sf - s$prop_mf
-qa_add(7, paste0("ADUs by property type: property rows sum to the total, ", cc), fmt(s$properties), fmt(s$prop_sf + s$prop_mf + other_props),
-       other_props >= 0, stop_if_fail = TRUE)
-units_by <- function(d) c(sum(d$units), sum(d$units[d$status == "Completed"]),
-                          sum(d$units[d$status == "In progress"]), sum(d$units[d$status == "Stalled"]))
-u_sf <- units_by(filter(a_cc, property_type == "Single-family")); u_mf <- units_by(filter(a_cc, property_type == "Multi-family"))
-u_ot <- units_by(filter(a_cc, !property_type %in% c("Single-family", "Multi-family"))); u_all <- units_by(a_cc)
-for (nm in c("single-family", "multi-family")) {
-  v <- if (nm == "single-family") u_sf else u_mf
-  qa_add(7, paste0("ADUs by property type: ", nm, " status columns sum to the units, ", cc), fmt(v[1]), fmt(sum(v[-1])), sum(v[-1]) == v[1], stop_if_fail = TRUE)
-}
-qa_add(7, paste0("ADUs by property type: unit rows sum to the status table total, by status, ", cc), paste(fmt(u_all), collapse = " / "),
-       paste(fmt(u_sf + u_mf + u_ot), collapse = " / "),
-       all(u_sf + u_mf + u_ot == u_all) && all(u_all == c(s$units, s$completed, s$in_progress, s$stalled)), stop_if_fail = TRUE)
-a2 <- rbind(u_all, u_sf, u_mf, u_ot)
-props <- c(s$properties, s$prop_sf, s$prop_mf, other_props)
-tibble(`Property type` = c("All properties with ADUs", "Single-family properties", "Multi-family properties", "Other or unknown"),
-       `Properties with ADUs` = fmt(props), `Share of properties` = pct(props / s$properties),
-       `ADU units` = fmt(a2[, 1]), Completed = fmt(a2[, 2]), `In progress` = fmt(a2[, 3]), Stalled = fmt(a2[, 4]),
-       `Share completed` = ifelse(a2[, 1] > 0, pct(a2[, 2] / pmax(a2[, 1], 1)), "n/a")) %>%
-  tbl(caption = paste0("Properties with ADUs and ADU units by status, by property type, ", cc),
-      note = "Properties are parcels with at least one ADU project; the unit columns count ADU units on those properties, and completed + in progress + stalled = ADU units. Property type is the parcel's land use class from the 2026 roll (the same source as the lot counts), so it reflects use in 2026, not at the permit date. Other or unknown: other parcel classes, plus projects placed on no parcel (each counted once); for those, a permit sub-type of Apartment counts as multi-family.",
-      align = c("l", rep("r", 7)))
+# ---- ADU types by status --------------
+kind_table(a_cc, filter(nl_focus, cpa == cc), cc)
 ```
 
 ```{r}
 # ---- Cumulative units by year, with a year slider ------------------
-ch_sf <- dated_chart(a_cc %>% filter(property_type == "Single-family"),
-                     paste0("Cumulative ADU units by year, single-family properties, ", cc))  # shown one at a time, with a toggle
-ch_mf <- dated_chart(a_cc %>% filter(property_type == "Multi-family"),
-                     paste0("Cumulative ADU units by year, multi-family properties, ", cc))
-for (tp in c("Single-family", "Multi-family")) {      # reconciliation with the property-type table
-  bars <- if (tp == "Single-family") ch_sf$bars else ch_mf$bars
-  last <- bars[bars$year == max(bars$year), ]
-  d <- a_cc %>% filter(property_type == tp)
-  ok <- last$Completed == sum(d$units[d$status == "Completed"]) &&
-    last$New + last$Ongoing == sum(d$units[d$status %in% c("In progress", "Stalled")])
-  qa_add(7, paste0("Cumulative charts reconciliation, ", tolower(tp), ", ", cc, ": last bar matches the property-type table"),
-         "matches", if (ok) "matches" else "differs", ok, stop_if_fail = TRUE)
-}
+ch <- dated_chart(a_cc, paste0("Cumulative ADU units by year, single-family lots, ", cc))
+last <- ch$bars[ch$bars$year == max(ch$bars$year), ]
+ok <- last$Completed == s$completed && last$New + last$Ongoing == s$in_progress
+qa_add(7, paste0("Cumulative chart reconciliation, ", cc, ": last bar matches the status table"), "matches", if (ok) "matches" else "differs", ok, stop_if_fail = TRUE)
 chart_notes <- tags$ul(style = "font-size: 12px;",
   tags$li(sprintf("Each bar is every ADU unit submitted by the end of that year, so the bars accumulate. Completed: completion date on or before December 31 (CofO date; else the date of the CofO, final-inspection or CofC status). New: first submitted that year and not completed by its end. Ongoing: submitted earlier and not completed by its end. %s* runs to %s.",
                   year(data_asof), format(data_asof, "%B %e") %>% str_squish())),
-  tags$li("Projects later dropped as not active never appear, so earlier bars show only projects that are alive or completed today."),
-  tags$li("Stalled cannot be shown for past years: the extracts keep only each permit's latest status date."),
-  tags$li(sprintf("Permits submitted but not issued by %s are not in the data. Submitted = the earliest SUBMITTED_DATE in the chain (the issue date where it is blank); projects submitted before 2017 enter the 2017 bar as ongoing.",
+  tags$li("Permits that were issued and later died never appear, so earlier bars show only projects that are in progress or completed today."),
+  tags$li(sprintf("Applications not issued by %s are not in these bars; they are in the next section. Submitted = the earliest SUBMITTED_DATE in the chain (the issue date where it is blank); projects submitted before 2017 enter the 2017 bar as ongoing.",
                   format(data_asof, "%B %e, %Y") %>% str_squish())))
 chart_notes <- tagAppendChild(chart_notes, tags$li("Older permitted ADUs (2010 to 2016) enter the 2017 bar as completed or ongoing. Grandfathered ADUs have no dates and are counted as completed in every bar."))
-tagList(chart_switch(ch_sf$widget, ch_mf$widget), chart_notes)
+tagList(ch$widget, chart_notes)
 ```
 
 ```{r}
@@ -312,7 +249,33 @@ tagList(chart_switch(ch_sf$widget, ch_mf$widget), chart_notes)
 pts_cc <- adu_pts %>% filter(cpa == cc) %>% to_ll()
 tstat <- a_cc %>% group_by(ct20) %>%
   summarise(comp = sum(units[status == "Completed"]), prog = sum(units[status == "In progress"]),
-            stal = sum(units[status == "Stalled"]), units_sf = sum(units[is_sfp]), units = sum(units), .groups = "drop")   # total last
+            units = sum(units), .groups = "drop")   # total last
+```
+
+### Not live applications
+
+```{r, results='asis'}
+# ---- Not live applications: text, stages, filing years, type of project -----------------
+nl_cc <- nl_focus %>% filter(cpa == cc); n_cc <- nl_row(cc); n_city <- nl_row("Citywide")
+top2 <- nl_cc %>% filter(group == nl_groups[2]) %>% count(stage, sort = TRUE) %>% slice_head(n = 2)
+qa_add(7, paste0("Not live section: records shown equal the not-live count and are not in the ADU count, ", cc), fmt(n_cc$notlive), fmt(nrow(nl_cc)),
+       nrow(nl_cc) == n_cc$notlive && !any(nl_cc$root %in% a_cc$root) && n_cc$apps == sum(a_cc$source_tag == tag_levels[1]) + nrow(nl_cc), stop_if_fail = TRUE)
+cat(sprintf(paste0("%s of the %s ADU applications filed here since 2017 are not live: **%s**, against %s citywide. They asked for %s units and are not part of the ADU counts above. ",
+                   "**%s of them were never issued and were filed more than 18 months ago**, past the standard life of a plan check; %s were filed more recently and may still be in review; %s %s issued and then expired, closed, refunded or revoked%s. ",
+                   "Among the older ones, the last status change was a median of %s months ago and %s had any change in the last six months, so most have stopped rather than being in line. ",
+                   "They most often stopped at \"%s\" (%s) and \"%s\" (%s). %s other applications were later replaced by an ADU permit on the same property and are not counted here.\n\n"),
+            fmt(n_cc$notlive), fmt(n_cc$apps), pct(n_cc$share), pct(n_city$share), fmt(n_cc$units), fmt(n_cc$g2), fmt(n_cc$g1), fmt(n_cc$g3), if (n_cc$g3 == 1) "was" else "were", if (n_cc$g4) sprintf("; %s had an ADU that a later permit dropped or removed", fmt(n_cc$g4)) else "", fmt(n_cc$med_status), pct(n_cc$moved6),
+            tolower(as.character(top2$stage[1])), pct(top2$n[1] / n_cc$g2), tolower(as.character(top2$stage[2])), pct(top2$n[2] / n_cc$g2), fmt(n_cc$replaced)))
+```
+
+```{r, fig.width=8.5, fig.height=4.2}
+print(nl_chart(nl_cc, cc))
+```
+
+```{r}
+nl_stage_tbl(nl_cc, cc)
+nl_year_tbl(cc)
+nl_mix_tbl(cc)
 ```
 
 ### Community demographics
@@ -344,7 +307,7 @@ qa_add(7, paste0("Tract maps have tracts, ", cc), nrow(xw_cc), nrow(tr_full), nr
 ```{r}
 # ---- Layered tract map: homeowners by group, with ADUs on top ----------------------
 ly <- tr_full %>% left_join(tstat, by = c("CT20" = "ct20")) %>%
-  mutate(across(c(units, units_sf, comp, prog, stal), ~ coalesce(as.numeric(.x), 0)))
+  mutate(across(c(units, comp, prog), ~ coalesce(as.numeric(.x), 0)))
 hi_class <- function(g) {
   o <- ly$own_est >= lay_high; gg <- ly[[paste0(g, "_est")]] >= lay_high
   case_when(ly[[paste0(g, "_grey")]] | ly$own_grey ~ hh_levels[5], o & gg ~ hh_levels[1], o & !gg ~ hh_levels[2],
@@ -352,11 +315,9 @@ hi_class <- function(g) {
 }
 ly$hi_lat <- hi_class("lat"); ly$hi_blk <- hi_class("blk")
 adu_cut <- median(ly$units)                     # the middle tract of this CPA on ADU units
-adu_cut_sf <- median(ly$units_sf)               # the same middle tract, on units on single-family properties
 ly <- ly %>% mutate(many_adu = units >= adu_cut & units > 0,
-                    focus_lat = hi_lat == hh_levels[1] & many_adu, focus_blk = hi_blk == hh_levels[1] & many_adu,
-                    many_adu_sf = units_sf >= adu_cut_sf & units_sf > 0, many_adu_sf6 = units_sf >= pooled_cut_sf & units_sf > 0,
-                    focus_lat_sf = hi_lat == hh_levels[1] & many_adu_sf, focus_blk_sf = hi_blk == hh_levels[1] & many_adu_sf)
+                    many_adu6 = units >= pooled_cut & units > 0,          # the middle tract of the six CPAs together
+                    focus_lat = hi_lat == hh_levels[1] & many_adu, focus_blk = hi_blk == hh_levels[1] & many_adu)
 qa_add(7, paste0("Layered tract map has every tract, ", cc), nrow(xw_cc), nrow(ly), nrow(ly) == nrow(xw_cc), stop_if_fail = TRUE)
 qa_add(7, paste0("Layered tract map: ADU units by tract sum to the units in the CPA's tracts, ", cc),
        fmt(sum(a_cc$units[a_cc$ct20 %in% xw_cc$CT20])), fmt(sum(ly$units)),
@@ -395,18 +356,19 @@ ly_chg <- function(g) {
           pct(s19), pct(s24), ifelse(sd > 0, "+", ""), fmt(100 * sd, 1), fmt(100 * sm, 1), ifelse(ss, "", ", within the margin"))
 }
 ly_pr <- function(e, m, g) ifelse(is.na(e), "n/a", paste0(fmt(100 * e, 1), "% ± ", fmt(100 * m, 1), ifelse(g, " (few households or unreliable)", "")))
+nl_ct <- nl_focus %>% filter(cpa == cc) %>% count(ct20)      # not live applications by tract, hover only
 ly_hover <- sprintf(paste0("<b>Tract %s</b> · %s<br>",
                            "Households: %s · owners: %s · homeownership rate %s<br>",
                            "Latino households: %s · Latino owners: <b>%s</b> · rate %s<br>",
                            "Black households: %s · Black owners: <b>%s</b> · rate %s<br>",
-                           "ADU units: <b>%s</b> (completed %s, in progress %s, stalled %s; on single-family properties %s)<br>",
+                           "ADU units: <b>%s</b> (completed %s, in progress %s) &middot; not live, not counted: %s<br>",
                            "Median family income: %s &middot; median household income: %s<br>",
                            "Tract class, county-median option: %s<br>",
                            "Change 2015&ndash;2019 to 2020&ndash;2024%s: Latino %s<br>Black %s%s"),
                     ly$LABEL, ly$class_lab, fmt(ly$own_den), fmt(ly$own_num), ly_pr(ly$own_est, ly$own_moe, ly$own_grey),
                     fmt(ly$lat_den), fmt(ly$lat_num), ly_pr(ly$lat_est, ly$lat_moe, ly$lat_grey),
                     fmt(ly$blk_den), fmt(ly$blk_num), ly_pr(ly$blk_est, ly$blk_moe, ly$blk_grey),
-                    fmt(ly$units), fmt(ly$comp), fmt(ly$prog), fmt(ly$stal), fmt(ly$units_sf),
+                    fmt(ly$units), fmt(ly$comp), fmt(ly$prog), fmt(coalesce(nl_ct$n[match(ly$CT20, nl_ct$ct20)], 0L)),
                     ly_inc(ly$mfi, ly$mfi_ratio, ly$mfi_ratio_moe), ly_inc(ly$mhi, ly$mhi_ratio, ly$mhi_ratio_moe), ly$class_hh,
                     ifelse(ly$chg_n20 == 1 & ly$chg_n10 == 1, "", sprintf(" (group of %d tracts in 2020, %d in 2010)", ly$chg_n20, ly$chg_n10)),
                     ly_chg("lat"), ly_chg("blk"),
@@ -422,24 +384,24 @@ mL <- leaflet_base(height = 680, bm_key = cpa_key(cc)) %>%
               color = "#555555", weight = 0.7, label = lapply(ly_hover, HTML)) %>%
   addPolygons(data = to_ll(bd), fill = FALSE, color = "black", weight = 2.5,
               options = pathOptions(interactive = FALSE, pane = "lines"))   # outline only: hover reaches the layer below
-sf_grpL <- list()      # layers the single-family control shows or hides, group by group
-add_focus <- function(m, a, b, grp, color, dash = NULL) {       # outlines for both versions, drawn once each
-  if (!any(a | b)) return(m)
-  d <- rbind(ly[a, ], ly[b, ])
-  sf_grpL[[grp]] <<- list(all = c(rep(1L, sum(a)), rep(0L, sum(b))), sf = c(rep(0L, sum(a)), rep(1L, sum(b))))
-  addPolygons(m, data = d, fill = FALSE, color = color, weight = 3.5, dashArray = dash, group = grp, options = pathOptions(interactive = FALSE, pane = "lines"))
-}
-mL <- mL %>% add_focus(ly$focus_lat, ly$focus_lat_sf, g_fl, "#D7191C") %>%
-  add_focus(ly$focus_blk, ly$focus_blk_sf, g_fb, "#7B3294", dash = "6,4")
+add_focus <- function(m, a, grp, color, dash = NULL) if (!any(a)) m else
+  addPolygons(m, data = ly[a, ], fill = FALSE, color = color, weight = 3.5, dashArray = dash, group = grp, options = pathOptions(interactive = FALSE, pane = "lines"))
+mL <- mL %>% add_focus(ly$focus_lat, g_fl, "#D7191C") %>% add_focus(ly$focus_blk, g_fb, "#7B3294", dash = "6,4")
 mL <- mL %>% addLabelOnlyMarkers(data = ctr_ly, label = fmt(ctr_ly$units), group = g_n,
                                  labelOptions = labelOptions(noHide = TRUE, textOnly = TRUE, direction = "center", style = label_style))
 for (stt in status_levels) {
   dpt <- pts_cc %>% filter(status == stt)
-  if (nrow(dpt)) sf_grpL[[paste0("ADUs: ", stt)]] <- list(all = rep(1L, nrow(dpt)), sf = as.integer(dpt$is_sfp))
   if (nrow(dpt)) mL <- mL %>%
     addCircleMarkers(data = dpt, radius = 1.6 + 1.1 * sqrt(dpt$units), stroke = TRUE, color = "#333333", weight = 0.3,
                      fillColor = pal_status[[stt]], fillOpacity = 0.85, group = paste0("ADUs: ", stt), options = pathOptions(pane = "adu"),
                      label = sprintf("%s: %s unit(s), %s", stt, dpt$units, ifelse(is.na(dpt$issue_year), "grandfathered (Assessor record, no permit year)", paste("issued", dpt$issue_year))))
+}
+# Not live applications: off when the map opens, in no count or class on this map
+g_nl <- "Not live applications (not counted)"
+nl_ll <- nl_pts %>% filter(cpa == cc) %>% to_ll()
+if (nrow(nl_ll)) {
+  mL <- mL %>% addCircleMarkers(data = nl_ll, radius = 3, stroke = TRUE, color = col_nl, weight = 1.3, fillColor = "white", fillOpacity = 0.6, group = g_nl, options = pathOptions(pane = "adu"),
+                                label = sprintf("Not live: %s, filed %s", tolower(nl_ll$stage), nl_ll$filed_year))
 }
 # Census-Assessor gap layers (Data and methods), off when the map opens, drawn under the ADU dots and tract counts:
 # block groups of this CPA's tracts, and tract groups whose tracts are all in this CPA
@@ -452,8 +414,8 @@ mL <- mL %>%
   addLegend("bottomleft", colors = ifm_cols, labels = ifm_lab_s, title = "Census minus Assessor,<br>share of Census units", opacity = 0.85, group = g_ifm_s) %>%
   addLegend("bottomleft", colors = "#7A0177", labels = "Circle area = units the Census counts<br>beyond the Assessor (block groups, 10+)", opacity = 0.6, group = g_ifm_c) %>%
   addLegend("bottomleft", colors = ifm_ccols, labels = ifm_clab_s, title = "Change in the gap since 2010,<br>share of Census units", opacity = 0.85, group = g_ifm_chg)
-ov_ly <- c(paste0("ADUs: ", status_levels[status_levels %in% pts_cc$status]), g_n,
-           if (any(ly$focus_lat | ly$focus_lat_sf)) g_fl, if (any(ly$focus_blk | ly$focus_blk_sf)) g_fb, g_ifm_s, g_ifm_c, g_ifm_chg)
+ov_ly <- c(paste0("ADUs: ", status_levels[status_levels %in% pts_cc$status]), if (nrow(nl_ll)) g_nl, g_n,
+           if (any(ly$focus_lat)) g_fl, if (any(ly$focus_blk)) g_fb, g_ifm_s, g_ifm_c, g_ifm_chg)
 ifm_s_cc <- st_drop_geometry(gk) %>% filter(cpa_bg %in% cc); ifm_hi_cc <- filter(ifm_s_cc, pct_gap >= .05); ifm_f_cc <- filter(ifm_cc_chg, cpa == cc)
 ifm_txt_cc <- sprintf("Likely unpermitted housing in %s: %s block groups compared; the 2020 Census counted %s housing units and the 2021 roll records %s, a net gap of %s units (%s). %d block groups have a gap of 5%% or more; together they hold %s of the %s ADU units in compared block groups (%s).%s",
   cc, nrow(ifm_s_cc), fmt(sum(ifm_s_cc$hu)), fmt(sum(ifm_s_cc$units_dwell)), fmt(sum(ifm_s_cc$gap)), pct(sum(ifm_s_cc$gap) / sum(ifm_s_cc$hu)), nrow(ifm_hi_cc),
@@ -462,12 +424,8 @@ ifm_txt_cc <- sprintf("Likely unpermitted housing in %s: %s block groups compare
                               fmt(ifm_f_cc$gap20), pct(ifm_f_cc$sh20), ifm_sgn(100 * ifm_f_cc$d_sh, 1)) else "")
 mL <- mL %>%
   addLayersControl(overlayGroups = ov_ly, position = "topleft", options = layersControlOptions(collapsed = FALSE)) %>%
-  hideGroup(c(g_n, g_ifm_s, g_ifm_c, g_ifm_chg)) %>%
-  onRender(lay_js, data = list(cols = ly_cols, legends = lay_legends, dash = ly_dash)) %>%
-  onRender(sf_toggle_js, data = list(groups = sf_grpL, position = "topleft",
-                                     labels = list(group = g_n, all = fmt(ctr_ly$units), sf = fmt(ctr_ly$units_sf))))
-qa_add(7, paste0("Layered tract map: single-family focus tracts have both rates at 50% or more and single-family units at or above the CPA's middle tract, ", cc),
-       "all", "checked", all(ly$units_sf[ly$focus_lat_sf | ly$focus_blk_sf] >= adu_cut_sf) && all(ly$own_est[ly$focus_lat_sf | ly$focus_blk_sf] >= 0.5), stop_if_fail = TRUE)
+  hideGroup(c(g_nl, g_n, g_ifm_s, g_ifm_c, g_ifm_chg)) %>%
+  onRender(lay_js, data = list(cols = ly_cols, legends = lay_legends, dash = ly_dash))
 qa_add(7, paste0("Layered tract map: every tract has an income band or is marked not published, both measures, ", cc), nrow(ly),
        sum(!is.na(inc_col(ly$mfi_ratio)) & !is.na(inc_col(ly$mhi_ratio))), all(!is.na(inc_col(ly$mfi_ratio))), stop_if_fail = TRUE)
 n_fl <- sum(ly$focus_lat); n_fb <- sum(ly$focus_blk)
@@ -479,9 +437,7 @@ ly_tab <- ly %>% st_drop_geometry() %>% arrange(desc(lat_num + blk_num)) %>%
             `Black owner households` = fmt(blk_num), `Black homeownership rate` = ifelse(blk_grey, "few", paste0(fmt(100 * blk_est, 1), "%")),
             `ADU units` = fmt(units),
             `Focus tract` = case_when(focus_lat & focus_blk ~ "Latino and Black", focus_lat ~ "Latino", focus_blk ~ "Black", TRUE ~ ""),
-            `ADU units on single-family properties` = fmt(units_sf),
-            `At or above the middle tract on single-family units (this CPA / six CPAs pooled)` = paste(ifelse(many_adu_sf, "yes", "no"), ifelse(many_adu_sf6, "yes", "no"), sep = " / "),
-            `Focus tract, single-family units` = case_when(focus_lat_sf & focus_blk_sf ~ "Latino and Black", focus_lat_sf ~ "Latino", focus_blk_sf ~ "Black", TRUE ~ ""),
+            `At or above the middle tract on ADU units (this CPA / six CPAs pooled)` = paste(ifelse(many_adu, "yes", "no"), ifelse(many_adu6, "yes", "no"), sep = " / "),
             `Family income ÷ metro median` = ifelse(is.na(mfi_ratio), "n/a", fmt(mfi_ratio, 2)),
             `Household income ÷ county median` = ifelse(is.na(mhi_ratio), "n/a", fmt(mhi_ratio, 2)),
             `Change in Latino homeownership rate (points)` = ifelse(is.na(chg_lat_rate), "n/a", paste0(fmt(100 * chg_lat_rate, 1), ifelse(sig_lat_rate, "*", ""))),
@@ -490,18 +446,17 @@ ly_tab <- ly %>% st_drop_geometry() %>% arrange(desc(lat_num + blk_num)) %>%
             `Change in Black owner households` = paste0(fmt(chg_blk_own), ifelse(sig_blk_own, "*", "")),
             `Change in Latino share of owners (points)` = paste0(fmt(100 * chg_lat_shr, 1), ifelse(sig_lat_shr, "*", "")),
             `Change in Black share of owners (points)` = paste0(fmt(100 * chg_blk_shr, 1), ifelse(sig_blk_shr, "*", ""))) %>%
-  kable(format = "html", align = c("l", "l", rep("r", 7), "l", "r", "l", "l", rep("r", 8))) %>%
+  kable(format = "html", align = c("l", "l", rep("r", 7), "l", "l", rep("r", 8))) %>%
   kable_styling(bootstrap_options = c("striped", "condensed"), full_width = FALSE, font_size = 12)
 tagList(
   tags$p(tags$b(paste0("Homeowners and ADUs by tract, one layered map, ", cc))), tags$p(ifm_txt_cc), mL,
   tags$p(style = "font-size: 12px;",
-         paste0("Choose what the tracts are shaded by in the menu at top right; tick ADU layers, focus-tract outlines and the three Census–Assessor gap layers (block-group shading, purple circles for gaps of 10 or more units, and the change in the gap since 2010 by tract group) at top left; the gap layers open off and draw under the ADU dots and tract counts; hover over a tract for every number at once. The map opens on Latino owner households with the ADU projects on top. ",
-                "Tick \"Single-family properties only\" (top left) and the ADU dots, the units-per-tract labels and the focus-tract outlines all switch to units on single-family properties (middle tract: ", fmt(adu_cut_sf), " such units in this CPA; ", fmt(pooled_cut_sf), " across the six CPAs pooled). ",
+         paste0("Choose what the tracts are shaded by in the menu at top right; tick ADU layers, focus-tract outlines and the three Census–Assessor gap layers (block-group shading, purple circles for gaps of 10 or more units, and the change in the gap since 2010 by tract group) at top left; the gap layers open off and draw under the ADU dots and tract counts; hover over a tract for every number at once. Not live applications have their own layer, which opens off; they are in none of the map's counts. The map opens on Latino owner households with the ADU projects on top. ",
                 "Income layers: tract median family income ÷ the metro median ($", fmt(metro_mfi), ") and tract median household income ÷ the county median ($", fmt(county_mhi), "), in six bands; a dashed outline marks tracts whose 90% range crosses 1.00 (the margin treats the metro or county median as fixed). \"Working-class tracts, county-median option\" applies tests A and B with household income against the county median for test C. ",
                 "The two \"Change in ... homeownership rate\" layers show where a group's homeownership rate (the group's owner households ÷ the group's households) moved between the two ACS periods: tracts are colored only where the change is larger than its margin of error, and grey where it is not. Change layers compare 2015–2019 with 2020–2024 for the tract, or for the smallest group of tracts that matches in both years where boundaries changed; grey = the change is within its 90% margin of error. In the table, * marks a change larger than its margin. ",
                 "Counts are Latino or Black owner-occupied households in the tract (B25003I_002, B25003B_002). Rates are owner households ÷ households, for everyone and within each group; a group's rate is grey where the group has under 50 households in the tract or the rate is low reliability. Count and rate color scales are shared by all six CPAs. ",
                 "The two \"50%+\" layers sort tracts by whether the overall homeownership rate and the group's rate are each 50% or more. ",
-                "Focus tracts have both of those rates at 50% or more and ADU units at or above this CPA's middle tract (", fmt(adu_cut), " units or more): ",
+                "Focus tracts have both of those rates at 50% or more and ADU units at or above this CPA's middle tract (", fmt(adu_cut), " units or more; the middle tract of the six CPAs together has ", fmt(pooled_cut), "): ",
                 tr_word(n_fl), " for Latino owners (red outline) and ", tr_word(n_fb), " for Black owners (purple dashed outline). ",
                 "ACS 2020–2024 5-year, with 2015–2019 for the change layers; ", window_label, ", one dot per ADU, sized by units. ", basemap_credit, ".")),
   tags$details(style = "margin-bottom: 14px;",
@@ -518,7 +473,6 @@ res3 <- d3_build(tc_cc)
 adu_in <- a_cc %>% filter(tract_cpa %in% cc)
 prop_in <- st_drop_geometry(p_cc) %>% filter(tract_cpa %in% cc)
 d4 <- d4_build(tc_cc, adu_in, prop_in)
-d4_sf <- d4_build(tc_cc, adu_in, prop_in, sf_only = TRUE)
 n_left_parcels <- sum(!(st_drop_geometry(p_cc)$tract_cpa %in% cc))
 n_left_units <- sum(a_cc$units[!(a_cc$tract_cpa %in% cc)]) + 0
 n_wc <- sum(tc_cc$class == "Working-class"); n_oth <- sum(tc_cc$class == "Other"); n_ins <- sum(tc_cc$class == "Insufficient data")
@@ -533,13 +487,10 @@ qa_add(7, paste0("Working-class tables built with the confirmed rule, ", cc), "t
 d3_table(res3, caption = paste0("Demographics of working-class and other tracts, ", cc),
          note = paste("ACS 2020–2024 5-year. Group values come from counts summed over each group's tracts, never from averaging tract rates. MOE = 90% margin of error (shares in percentage points); † = low reliability.",
                       "The class describes a tract's residents, not the owner of any ADU in it."))
-d4_note <- function(sf) paste0(if (sf) "Single-family version: ADU units on single-family properties, per 100 single-family eligible lots, so both sides of the ratio count the same kind of lot. " else "",
+d4_note <- paste0("ADU units on single-family lots, per 100 eligible single-family lots, so both sides of the ratio count the same kind of lot. ",
                     "ADU projects and lots on parcels inside the CPA whose tract is assigned to this CPA. ",
                     fmt(n_left_parcels), " parcels in the CPA lie in tracts assigned elsewhere (", fmt(n_left_units),
                     " ADU units); they count in every CPA total but not here. Tier B: lots of 4,500 sq ft or more; tier C: tier B less lots flagged hillside-fire. ", grp_note,
                     " The class describes a tract's residents, not the owner of any ADU in it.")
-qa_add(7, paste0("ADUs in working-class and other tracts: single-family units do not exceed all units in any group, ", cc), "holds", "checked",
-       all(d4_sf$units <= d4$units) && all(d4_sf$eligB <= d4$eligB), stop_if_fail = TRUE)
-sf_switch(d4_table(d4) %>% tbl(caption = paste0("ADUs in working-class and other tracts, ", cc, ", all properties"), note = d4_note(FALSE), align = c("l", rep("r", 4))),
-          d4_table(d4_sf, sf_only = TRUE) %>% tbl(caption = paste0("ADUs in working-class and other tracts, ", cc, ", single-family properties only"), note = d4_note(TRUE), align = c("l", rep("r", 4))))
+d4_table(d4) %>% tbl(caption = paste0("ADUs in working-class and other tracts, single-family lots, ", cc), note = d4_note, align = c("l", rep("r", 4)))
 ```

@@ -1,0 +1,247 @@
+project_root,units_before,units,reason
+16014-20000-04665,1,2,permits describe two ADUs
+19010-10000-06585,1,2,the application describes 2 ADUs
+19014-20000-02456,1,2,permits describe two ADUs
+19014-20000-02966,1,2,permits describe two ADUs
+19014-20000-04110,1,2,permits describe two ADUs
+20010-10000-02682,1,2,the application describes 2 ADUs
+20010-20000-03765,1,2,permits describe two ADUs
+20010-20000-03972,1,2,the application describes 2 ADUs
+20014-10000-05713,1,2,the application describes 2 ADUs
+20014-20000-00203,1,2,permits describe two ADUs
+20014-20000-04769,1,2,permits describe two ADUs
+20016-10000-05145,1,2,the application describes 2 ADUs
+20016-10000-23017,1,2,the application describes 2 ADUs
+20016-10000-24777,2,1,one ADU counted twice
+20016-10000-26585,1,2,the application describes 2 ADUs
+20016-10000-31410,10,8,permits describe eight ADUs
+20016-20000-06297,1,2,permits describe two ADUs
+20016-20000-21383,2,1,one ADU counted twice
+20016-20000-26159,1,2,permits describe two ADUs
+20016-20000-33554,7,10,permits describe ten ADUs
+20016-30000-08844,1,2,permits describe two ADUs
+21010-10000-00978,1,2,the application describes 2 ADUs
+21010-10000-04214,1,2,the application describes 2 ADUs
+21010-10000-05614,1,2,permits describe two ADUs
+21010-20000-01260,1,2,the application describes 2 ADUs
+21010-20000-01953,1,2,the application describes 2 ADUs
+21010-20000-02840,1,2,permits describe two ADUs
+21010-20000-05114,1,2,the application describes 2 ADUs
+21014-10000-01340,2,1,the junior ADU was removed by a later permit
+21014-10000-02980,1,2,the application describes 2 ADUs
+21014-10000-03641,1,2,permits describe two ADUs
+21014-10000-06396,1,2,the application describes 2 ADUs
+21014-20000-04237,1,2,permits describe two ADUs
+21016-10000-00654,1,2,permits describe two ADUs
+21016-10000-18075,1,4,the application describes 4 ADUs
+21016-10000-30993,1,2,the application describes 2 ADUs
+21016-10000-56307,1,2,the application describes 2 ADUs
+21016-20000-59310,1,2,permits describe two ADUs
+21016-30000-12325,1,2,the application describes 2 ADUs
+22010-10000-00920,1,2,the application describes 2 ADUs
+22010-10000-02938,1,2,the application describes 2 ADUs
+22010-10000-03594,1,2,the application describes 2 ADUs
+22010-10000-03886,1,2,the application describes 2 ADUs
+22010-10000-04094,1,2,the application describes 2 ADUs
+22010-10000-04187,1,2,the application describes 2 ADUs
+22010-20000-00871,1,2,the application describes 2 ADUs
+22010-20000-00926,1,2,the application describes 2 ADUs
+22010-20000-03320,1,2,the application describes 2 ADUs
+22010-20000-03939,1,2,the application describes 2 ADUs
+22010-20000-04975,1,2,the application describes 2 ADUs
+22014-10000-00643,1,2,permits describe two ADUs
+22014-10000-01232,1,2,permits describe two ADUs
+22014-10000-01891,1,2,the application describes 2 ADUs
+22014-10000-06047,1,2,the application describes 2 ADUs
+22014-30000-02357,1,2,the application describes 2 ADUs
+22016-10000-01286,1,8,the application describes 8 ADUs
+22016-10000-12733,2,3,permits describe three ADUs
+22016-10000-18343,1,5,the application describes 5 ADUs
+22016-10000-30493,1,2,permits describe two ADUs
+22016-20000-13115,1,2,the application describes 2 ADUs
+22016-20000-15407,1,2,permits describe two ADUs
+22016-20000-26553,1,2,permits describe two ADUs
+23010-10000-01816,1,2,the application describes 2 ADUs
+23010-10000-03555,1,2,the application describes 2 ADUs
+23010-10000-03689,1,2,the application describes 2 ADUs
+23010-10000-04245,1,2,the application describes 2 ADUs
+23010-10000-04740,1,2,the application describes 2 ADUs
+23010-10000-04848,1,2,the application describes 2 ADUs
+23010-10000-04959,1,2,the application describes 2 ADUs
+23010-20000-02013,1,2,the application describes 2 ADUs
+23010-20000-04378,1,2,the application describes 2 ADUs
+23010-20000-04529,1,2,permits describe two ADUs
+23010-20000-04943,1,2,the application describes 2 ADUs
+23010-20000-05091,1,2,the application describes 2 ADUs
+23014-10000-04955,1,2,the application describes 2 ADUs
+23014-10000-05242,1,2,the application describes 2 ADUs
+23014-20000-02274,1,2,permits describe two ADUs
+23014-20000-03296,1,2,permits describe two ADUs
+23016-10000-00369,1,2,permits describe two ADUs
+23016-10000-07681,9,8,permits describe eight ADUs
+23016-10000-22324,2,1,one ADU counted twice
+23016-10000-22410,1,2,permits describe two ADUs
+23016-10000-32173,1,4,the application describes 4 ADUs
+23016-10000-33822,1,2,the application describes 2 ADUs
+23016-20000-36299,1,4,the application describes 4 ADUs
+24010-10000-00106,2,4,permits describe four ADUs
+24010-10000-01108,1,2,the application describes 2 ADUs
+24010-10000-01388,1,2,the application describes 2 ADUs
+24010-10000-02723,1,2,the application describes 2 ADUs
+24010-10000-02818,1,2,the application describes 2 ADUs
+24010-10000-03529,1,2,permits describe two ADUs
+24010-10000-03839,1,2,the application describes 2 ADUs
+24010-10000-04478,1,2,permits describe two ADUs
+24010-10000-04671,1,2,the application describes 2 ADUs
+24010-10000-05078,1,3,the application describes 3 ADUs
+24010-20000-00335,1,2,the application describes 2 ADUs
+24010-20000-00675,1,2,permits describe two ADUs
+24010-20000-02213,1,2,the application describes 2 ADUs
+24010-20000-04423,1,2,the application describes 2 ADUs
+24010-20000-04573,1,2,permits describe two ADUs
+24014-10000-02001,1,26,the application describes 26 ADUs
+24014-10000-04008,1,2,the application describes 2 ADUs
+24014-20000-00187,1,2,permits describe two ADUs
+24014-20000-01973,1,2,the application describes 2 ADUs
+24014-20000-04709,1,2,permits describe two ADUs
+24014-20000-05376,1,2,permits describe two ADUs
+24016-10000-13281,1,12,the application describes 12 ADUs
+24016-10000-21884,1,5,the application describes 5 ADUs
+24016-10000-26215,1,4,the application describes 4 ADUs
+24016-10000-28189,1,4,the application describes 4 ADUs
+24016-10000-38422,1,3,the application describes 3 ADUs
+24016-20000-17681,1,14,the application describes 14 ADUs
+24016-20000-24545,1,4,the application describes 4 ADUs
+25010-10000-00067,1,2,the application describes 2 ADUs
+25010-10000-00234,1,2,the application describes 2 ADUs
+25010-10000-01348,1,2,the application describes 2 ADUs
+25010-10000-02481,1,2,the application describes 2 ADUs
+25010-10000-02482,1,2,the application describes 2 ADUs
+25010-10000-02483,1,2,the application describes 2 ADUs
+25010-10000-03001,1,2,the application describes 2 ADUs
+25010-10000-03502,1,2,the application describes 2 ADUs
+25010-10000-03656,1,2,the application describes 2 ADUs
+25010-10000-04467,1,2,the application describes 2 ADUs
+25010-10000-04766,1,4,the application describes 4 ADUs
+25010-10000-04848,1,2,the application describes 2 ADUs
+25010-10000-05173,1,2,permits describe two ADUs
+25010-10000-06674,1,8,the application describes 8 ADUs
+25010-20000-00403,1,2,the application describes 2 ADUs
+25010-20000-00405,1,2,the application describes 2 ADUs
+25010-20000-01265,1,2,the application describes 2 ADUs
+25010-20000-03467,1,4,the application describes 4 ADUs
+25010-20000-03972,1,4,the application describes 4 ADUs
+25010-20000-04149,1,4,the application describes 4 ADUs
+25010-20000-05296,1,2,permits describe two ADUs
+25010-30000-01481,1,2,the application describes 2 ADUs
+25014-10000-00229,1,2,permits describe two ADUs
+25014-10000-00235,1,2,permits describe two ADUs
+25014-10000-00289,1,4,the application describes 4 ADUs
+25014-10000-02048,1,2,the application describes 2 ADUs
+25014-10000-02292,1,2,the application describes 2 ADUs
+25014-10000-02480,1,2,permits describe two ADUs
+25014-10000-04274,1,6,the application describes 6 ADUs
+25014-10000-04696,1,2,the application describes 2 ADUs
+25014-10000-05147,1,2,the application describes 2 ADUs
+25014-20000-04914,4,5,the application describes 5 ADUs
+25014-30000-00179,1,2,the application describes 2 ADUs
+25016-10000-12005,2,1,one ADU counted twice
+25016-10000-13999,1,2,the application describes 2 ADUs
+25016-10000-16862,1,2,permits describe two ADUs
+25016-10000-19178,1,11,the application describes 11 ADUs
+25016-10000-21879,1,8,the application describes 8 ADUs
+25016-10000-26507,1,10,the application describes 10 ADUs
+25016-10000-32100,12,14,the application describes 14 ADUs
+25016-10000-37182,1,27,the application describes 27 ADUs
+25016-10000-37384,1,3,the application describes 3 ADUs
+25016-20000-14437,3,4,permits describe four ADUs
+26010-10000-00372,2,1,the application describes 1 ADU
+26010-10000-00472,1,2,the application describes 2 ADUs
+26010-10000-00898,1,2,the application describes 2 ADUs
+26010-10000-00901,1,2,the application describes 2 ADUs
+26010-10000-01289,1,4,the application describes 4 ADUs
+26010-10000-01658,1,2,the application describes 2 ADUs
+26010-10000-01839,1,2,the application describes 2 ADUs
+26010-10000-01851,1,2,the application describes 2 ADUs
+26010-10000-01950,1,8,the application describes 8 ADUs
+26010-10000-02093,1,2,the application describes 2 ADUs
+26010-10000-02412,1,2,the application describes 2 ADUs
+26010-10000-02567,1,2,the application describes 2 ADUs
+26010-10000-02610,1,2,the application describes 2 ADUs
+26010-10000-03082,1,2,the application describes 2 ADUs
+26010-10000-03255,1,4,the application describes 4 ADUs
+26010-10000-03821,1,2,the application describes 2 ADUs
+26010-10000-03885,1,2,the application describes 2 ADUs
+26010-10000-04012,1,2,the application describes 2 ADUs
+26010-10000-04019,1,3,the application describes 3 ADUs
+26010-10000-04155,1,4,the application describes 4 ADUs
+26010-10000-04241,1,4,the application describes 4 ADUs
+26010-10000-04632,1,2,the application describes 2 ADUs
+26010-10000-04711,1,2,the application describes 2 ADUs
+26010-10000-04897,1,2,the application describes 2 ADUs
+26010-10000-04977,1,2,the application describes 2 ADUs
+26010-10000-04978,1,2,the application describes 2 ADUs
+26010-10000-04979,1,2,the application describes 2 ADUs
+26010-10000-05009,1,2,the application describes 2 ADUs
+26010-10000-05657,1,2,the application describes 2 ADUs
+26010-10000-05658,1,2,the application describes 2 ADUs
+26010-10000-05659,1,2,the application describes 2 ADUs
+26010-10000-05666,1,2,the application describes 2 ADUs
+26010-10000-05812,1,2,the application describes 2 ADUs
+26010-20000-01285,1,4,the application describes 4 ADUs
+26010-20000-01415,1,4,the application describes 4 ADUs
+26010-20000-02072,1,4,the application describes 4 ADUs
+26010-20000-02250,1,4,the application describes 4 ADUs
+26010-20000-02343,1,2,the application describes 2 ADUs
+26010-20000-02886,1,2,the application describes 2 ADUs
+26010-20000-02961,1,2,the application describes 2 ADUs
+26010-20000-02962,1,2,the application describes 2 ADUs
+26010-20000-02963,1,2,the application describes 2 ADUs
+26010-20000-02964,1,2,the application describes 2 ADUs
+26010-20000-03430,1,2,the application describes 2 ADUs
+26010-20000-03919,1,2,the application describes 2 ADUs
+26010-20000-03929,1,2,the application describes 2 ADUs
+26010-20000-04139,1,4,the application describes 4 ADUs
+26010-20000-04614,1,2,the application describes 2 ADUs
+26010-20000-04783,1,2,the application describes 2 ADUs
+26010-20000-05496,1,2,the application describes 2 ADUs
+26010-20000-05562,1,2,the application describes 2 ADUs
+26010-20000-05590,1,2,the application describes 2 ADUs
+26010-20000-05900,1,2,the application describes 2 ADUs
+26010-20000-06061,1,2,the application describes 2 ADUs
+26010-20000-06090,1,2,the application describes 2 ADUs
+26010-20000-06141,1,2,the application describes 2 ADUs
+26014-10000-01625,1,2,the application describes 2 ADUs
+26014-10000-01684,1,2,the application describes 2 ADUs
+26014-10000-01964,1,2,the application describes 2 ADUs
+26014-10000-02447,1,3,the application describes 3 ADUs
+26014-10000-02774,1,2,the application describes 2 ADUs
+26014-10000-03099,1,2,the application describes 2 ADUs
+26014-10000-03159,1,3,the application describes 3 ADUs
+26014-10000-03878,1,2,the application describes 2 ADUs
+26014-10000-04080,1,2,the application describes 2 ADUs
+26014-10000-04125,1,2,the application describes 2 ADUs
+26014-10000-04262,1,2,the application describes 2 ADUs
+26014-10000-04387,1,2,the application describes 2 ADUs
+26014-20000-00534,1,2,the application describes 2 ADUs
+26014-20000-01032,1,2,the application describes 2 ADUs
+26014-20000-01850,1,2,permits describe two ADUs
+26014-20000-03637,1,4,the application describes 4 ADUs
+26014-20000-03733,1,2,the application describes 2 ADUs
+26014-20000-03762,1,19,the application describes 19 ADUs
+26014-20000-04098,1,2,the application describes 2 ADUs
+26014-20000-04254,1,2,the application describes 2 ADUs
+26014-20000-04609,1,2,the application describes 2 ADUs
+26014-20000-04612,1,2,the application describes 2 ADUs
+26016-10000-02300,1,5,the application describes 5 ADUs
+26016-10000-11604,1,3,the application describes 3 ADUs
+26016-10000-12827,1,3,the application describes 3 ADUs
+26016-10000-12915,1,15,the application describes 15 ADUs
+26016-10000-13994,1,2,the application describes 2 ADUs
+26016-10000-19753,1,3,the application describes 3 ADUs
+26016-10000-20735,1,2,the application describes 2 ADUs
+26016-10000-23740,1,2,the application describes 2 ADUs
+26016-10000-34051,1,4,the application describes 4 ADUs
+26016-20000-15683,1,3,the application describes 3 ADUs
+26016-20000-22324,1,2,the application describes 2 ADUs
+26016-20000-24139,1,2,the application describes 2 ADUs
